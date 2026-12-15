@@ -53,10 +53,11 @@ h1 i{display:block;margin-left:.23em;font-weight:normal;letter-spacing:-.029em}
 #sound.off .waves,#sound:not(.off) .x{display:none}
 #ui{position:absolute;inset:0;pointer-events:none;transition:opacity .51s}
 #ui button,#ui a{pointer-events:auto}
+#roomlabel,#places{display:none!important}
 #roomlabel{position:absolute;top:max(3.2%,env(safe-area-inset-top));left:var(--inset);display:flex;align-items:center;gap:17px;min-height:42px;text-shadow:0 1px 9px #0a0705}
 #numeral{color:#f1ad86;font:italic clamp(15px,1.37vw,28px) Fell,serif;border-right:1px solid #d58c606b;padding-right:16px;line-height:1}
 #name{font-size:clamp(22px,2.1vw,43px);letter-spacing:.01em}
-.edge{position:absolute;top:49%;width:clamp(55px,5.8vw,102px);height:106px;transform:translateY(-50%);padding:0 14px;opacity:.72;filter:drop-shadow(0 1px 5px #100905)}
+.edge{position:absolute;top:49%;width:clamp(55px,5.8vw,102px);height:106px;transform:translateY(-50%);padding:0 14px;opacity:.28;filter:drop-shadow(0 1px 5px #100905)}
 .edge svg{stroke-width:1.08}
 .edge:hover{opacity:1;transform:translateY(-50%) scale(1.12)}
 #prev{left:1.4%}#next{right:1.4%}
@@ -361,6 +362,8 @@ window.Score=(()=>{
   let ctx,out,input,drift,space,aux,shadow,pickup,pan,focus,roll
   let scene=0, cycle=0, step=0, next=0, end=-1
   let volume=.8,muted=false,x=.5,y=.5,tickTimer,dist=0,lastGrain=0
+  // The house keeps quiet until it is touched, and can stop dead when offended.
+  let holding=false,hushUntil=0,strainV=0,lastScrape=0
   const buffers=Object.create(null), recipes=Object.create(null)
   function tape(d){return new Float32Array(Math.ceil(sr*d))}
   function recipe(id,fn){recipes[id]=fn}
@@ -621,6 +624,22 @@ window.Score=(()=>{
     for(let i=0;i<a.length;i++)a[i]=(a[i]+e[i])*min(1,i/3400,(a.length-i)/3400)
     return a
   })
+  // A spoon dragged across glaze. Stick, slip, and the plate answering.
+  recipe('scrape',()=>{
+    const d=.66,a=tape(d),e=tape(d)
+    let ph=0,h=0,w=0
+    for(let i=0;i<a.length;i++){
+      const t=i/sr
+      w+=.002*(noise()-w)
+      ph+=tau/sr*(260+120*sin(t*19)+900*w)
+      h+=.35*(noise()-h)
+      const slip=max(0,sin(ph))**14
+      e[i]=(slip*(.8+.4*noise())+h*.18)*min(1,t*160)*min(1,(d-t)*8)
+    }
+    for(const [r,v,dd] of [[1,1,.5],[1.013,.7,.42],[2.32,.62,.3],[3.31,-.4,.22],[4.91,.3,.12],[6.35,.22,.2],[.47,.3,.06]])mode(a,e,1480*r,v*.06,dd)
+    for(let i=0;i<a.length;i++)a[i]+=.22*e[i]
+    return a
+  })
   // A stereo scattering chamber, with a different arrangement of early
   // reflections at each ear and less treble in its tail.
   function chamber(){
@@ -758,7 +777,7 @@ window.Score=(()=>{
     }
     pan.pan.setTargetAtTime(1.2*x-.6,now,.157)
     focus.frequency.setTargetAtTime(335+3390*(1-y)**2,now,.16)
-    pickup.playbackRate.setTargetAtTime([1,.843,.675,1.23,.748][scene]*(.94+.16*x),now,.255)
+    pickup.playbackRate.setTargetAtTime([1,.843,.675,1.23,.748][scene]*(.94+.16*x)*(1-.32*strainV),now,.255)
   }
   // A phrase, interrupted. The same cell is reharmonised or spelt backwards
   // as it migrates through the rooms. Entries are sixteenth, degree, touch.
@@ -856,6 +875,7 @@ window.Score=(()=>{
     if(hush&&s===27)play('voice4',t,.738,.145*a,.17,1.2,.21)
   }
   function coda(t,s,c){
+    if(end===2)return
     if(end===0){
       if(c===0){
         if(s===0){
@@ -890,7 +910,7 @@ window.Score=(()=>{
     if(ctx.state==='closed'){clearInterval(tickTimer);return}
     if(next<now-.12)next=now+.021
     while(next<now+.208){
-      beat(next,step,cycle)
+      if(!holding&&next>=hushUntil)beat(next,step,cycle)
       next+=q
       if(++step===40){step=0;cycle++}
     }
@@ -917,7 +937,8 @@ window.Score=(()=>{
     end=choice
     if(!ctx)return
     const t=ctx.currentTime+.014
-    shadow.gain.setTargetAtTime(end===0?.052:.091,t,.735)
+    if(end===-1)strainV=0
+    shadow.gain.setTargetAtTime(end===0||end===2?.052:.091,t,.735)
     // Allow new colours to overlap any sound already in flight.
     next=t;cycle=0;step=0
     tick()
@@ -945,7 +966,23 @@ window.Score=(()=>{
   function level(){if(ctx)out.gain.setTargetAtTime(muted?0:volume,ctx.currentTime,.018)}
   function mute(b){muted=!!b;level()}
   function setVolume(v){volume=clip(v,0,1);level()}
-  return {start,room,move,hit,ending,mute,setVolume,get ctx(){return ctx},get out(){return out}}
+  function fx(name,delay,r,g,p=0,wet=.5,dub=0,len=0){if(!ctx)return;play(name,ctx.currentTime+.005+delay,r,g,clip(p,-1,1),wet,dub,len)}
+  function scrape(v,p){
+    if(!ctx)return
+    const now=ctx.currentTime
+    if(now-lastScrape<.05)return
+    lastScrape=now
+    play('scrape',now,(.72+.62*v)*between(.95,1.05),.08+.3*v,clip(p,-1,1),.52,.14,.13+.14*rand(),between(.97,1.04),.006,.35*rand())
+  }
+  function hold(b){holding=!!b}
+  function hush(s){if(ctx)hushUntil=ctx.currentTime+s}
+  function strain(d){
+    strainV=clip(d,0,1)
+    if(!ctx)return
+    shadow.gain.setTargetAtTime((end===0||end===2?.052:.091)+.26*strainV,ctx.currentTime,.4)
+    move(x,y)
+  }
+  return {start,room,move,hit,ending,mute,setVolume,fx,scrape,hold,hush,strain,get ctx(){return ctx},get out(){return out}}
 })();
 </script><script>// The ibis. All pivots are specified in the assembled plate's coordinates.
 // A clock sets the gears. The plumb bob keeps its own time.
@@ -1200,6 +1237,11 @@ let mx=800,my=460,px=800,py=460,xx=0,yy=0,cx=0,cy=0,sw,sh,scale,entry=0,offX=0,o
 let ticks=ALL.map(()=>-20),last=-20,attack=0,charge=0,vel=ALL.map(()=>0),spoonCtr=[],fingerHits=[-10,-10,-10,-10],strings=[true,true,true,true],cut=false,cutTime=-50
 let bend=0,linger=0,fixedX=800,fixedY=500,unlockAt=-1,tracks=[[],[],[],[]],silence=0,events=[],hint='',nextHint=0,arrived=0,mode='play',echoed=false,cycle=0,conduct=0,recording=false
 let threadNotes=[],firstEncore=false,holdIndex=0,downKey='',fromFocus
+// Manners: how far the house has corrected your hand. Defiance: how far you have pushed back.
+let manners=0,mannersVis=0,echoCount=0,defiance=0,stage=0,told=false,broke=false,brokeTime=-50,shownAgain=false
+let scraping=false,contactTime=-50,contacts=0,sx=0,sy=0,pull=0,pullK=-1,pullX=800,pullY=760,scratches=[],falls=ALL.map(()=>0),fallX=ALL.map(()=>0)
+const lids=ALL.map(()=>0),PLATE={x:800,y:792,rx:238,ry:44},houseNotes=[3,5,3,1,0,1,3,4]
+const onPlate=(x,y)=>((x-PLATE.x)/(PLATE.rx+30))**2+((y-PLATE.y)/(PLATE.ry+34))**2<1
 const complete=()=>tracks.every(a=>a.length>=3)
 const now=()=>Score.ctx?Score.ctx.currentTime:performance.now()/1000
 const $canvas=(w,h)=>{let c=document.createElement('canvas');c.width=w;c.height=h;return c}
@@ -1299,35 +1341,109 @@ function stare(x,y,r,k,fx,fy,dilate){
  pt(-r*.49,-r*.26,r*.065,r*.064,'#fff9e9');pt(r*.31,r*.59,.039*r,.04*r,'#ffffffa0')
  g.restore()
 }
-function spoon(x,y,s,k,a,hero=false){
+function spoon(x,y,s,k,a,hero=false,noThread=false,open=1){
  let piece=art.spoon;if(!piece)return
  let mag=s*2.8/6.1,dx=(hero?mx-831:mx-x),dy=(hero?my-460:my-y),en=vel[k]
  g.save();g.translate(x,y);g.rotate(a);g.scale(mag,mag)
+ if(!noThread){
  g.beginPath();g.moveTo(1,-1435);g.quadraticCurveTo(-12,-1510,0,-1666);g.lineTo(-sin(a)*940,-3420)
  g.lineWidth=5;g.strokeStyle='#4d0e04';g.stroke();g.lineWidth=2;g.strokeStyle='#d74a23';g.stroke()
+ }
  g.drawImage(piece.im,piece.l-305,piece.top-1620)
  let eyeT=floor(t*11)/11,rnd=sin(eyeT*1.12+k*4.9),shift=hero?1.08:1,focus=1-en*.7
  let fx=tanh(dx/440)*focus,fy=tanh(dy/405)*focus
- if(held>=0&&held!==k&&!hero){fx=tanh((spoonX[held]-x)/225);fy=tanh((spoonY[held]-y)/225)}
+ if(held>=0&&held!==k&&!hero){const [hx,hy]=spoonCtr[held]||[spoonX[held],spoonY[held]];fx=tanh((hx-x)/225);fy=tanh((hy-y)/225)}
  if(!started&&abs(mx-800)<5){fx=-.68+.15*Math.round(sin(eyeT*.61)*2);fy=-.12+sin(eyeT*1.6)*.08}
  if(held===k&&charge>.6){fy=-.93;fx=0}
  let ex=fx*62*shift+rnd*2,ey=fy*57*shift+sin(eyeT*.7)*2
- stare(ex,ey,87+[3,-5,0,3,6,-9,-2][k],k,fx,fy,en*.33+.045*sin(t*1.5+k)+.12*(held===k?charge:0))
+ stare(ex,ey,87+[3,-5,0,3,6,-9,-2][k],k,fx,fy,en*.33+.045*sin(t*1.5+k)+.12*(held===k?charge:0)+(hero?0:.26*defiance+.3*exp(-(t-contactTime)*1.1)))
  let v=g.createRadialGradient(-28,-26,63,0,0,175);v.addColorStop(0,'#42321700');v.addColorStop(.79,'#31070719');v.addColorStop(1,'#1b0907b0');pt(0,0,172,172,v)
+ if(open<.995){
+  // Two lids of tinted wax meet in a lash line. They part only for the hand that comes near.
+  const R=146,c=1-open,meet=12+3*sin(t*2.1+k),up=-R*1.08+(meet+R*1.08)*c,lo=R*1.08-(R*1.08-meet)*c
+  g.save();g.beginPath();g.arc(0,0,R,0,TAU);g.clip()
+  const skin=(y0,y1)=>{const q=g.createRadialGradient(-R*.32,y0,4,0,(y0+y1)/2,R*1.25);q.addColorStop(0,'#e2c2a2');q.addColorStop(.45,'#b98d6c');q.addColorStop(1,'#5e3b27');return q}
+  g.fillStyle=skin(-R*.55,up);g.beginPath();g.moveTo(-R-6,-R-6);g.lineTo(R+6,-R-6);g.lineTo(R+6,up-R*.16*c);g.quadraticCurveTo(0,up+R*.3*c,-R-6,up-R*.16*c);g.closePath();g.fill()
+  g.fillStyle=skin(R*.6,lo);g.beginPath();g.moveTo(-R-6,R+6);g.lineTo(R+6,R+6);g.lineTo(R+6,lo-R*.16*c);g.quadraticCurveTo(0,lo+R*.1*c,-R-6,lo-R*.16*c);g.closePath();g.fill()
+  g.strokeStyle='#2a140b';g.lineWidth=6
+  g.beginPath();g.moveTo(R+6,up-R*.16*c);g.quadraticCurveTo(0,up+R*.3*c,-R-6,up-R*.16*c);g.stroke()
+  g.lineWidth=2.6;g.strokeStyle='#6b4430aa';g.beginPath();g.moveTo(R*.86,up-R*.42*c);g.quadraticCurveTo(0,up-R*.02*c,-R*.86,up-R*.42*c);g.stroke()
+  g.strokeStyle='#1d0e07';g.lineWidth=3.2
+  for(let j=-5;j<=5;j++){const f=j/5.6,lx=f*R*.95,ly=up-R*.16*c+(R*.46*c)*(1-f*f)*.5;g.beginPath();g.moveTo(lx,ly);g.quadraticCurveTo(lx*1.06,ly+12*c,lx*1.14+f*6,ly+22*c);g.stroke()}
+  g.restore()
+ }
  if(en>0.04||(!hero&&k===hover)){g.globalCompositeOperation='screen';glow(0,-2,264,'#ffd98c',en*.27+(k===hover?.13:0))}
  g.restore()
 }
+function plate(){
+ const d=defiance,shock=exp(-(t-contactTime)*1.6),{x,y,rx,ry}=PLATE
+ g.save()
+ glow(x,y+12,rx*1.2,'#050201',.85,.24)
+ g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU)
+ let gr=g.createRadialGradient(x-46,y-16,8,x,y,rx)
+ gr.addColorStop(0,'#bfae8c');gr.addColorStop(.5,'#9c8a69');gr.addColorStop(.84,'#76644a');gr.addColorStop(1,'#3b2b1d')
+ g.fillStyle=gr;g.fill();g.lineWidth=1.4;g.strokeStyle='#33241a';g.stroke()
+ g.save();g.clip()
+ g.beginPath();g.ellipse(x,y+2,rx*.64,ry*.58,0,0,TAU);g.lineWidth=1.1;g.strokeStyle='#7d684788';g.stroke()
+ g.beginPath();g.ellipse(x,y,rx*.92,ry*.88,0,0,TAU);g.lineWidth=1.3;g.strokeStyle='#b0843c88';g.stroke()
+ // Scratches stay where they were made. Cracks follow the temper of the house.
+ g.lineWidth=.9;g.strokeStyle='#3d2a1aa8'
+ for(const [a,b,c,e] of scratches){g.beginPath();g.moveTo(a,b);g.lineTo(c,e);g.stroke()}
+ for(let i=0;i<floor(d*9+(broke?3:0));i++){
+  const ang=i*2.39+.7,r0=.12+.1*abs(sin(i*5)),r1=.58+.4*abs(sin(i*3.3))
+  g.beginPath();g.moveTo(x+cos(ang)*rx*r0,y+sin(ang)*ry*r0)
+  for(let j=1;j<=6;j++){const rr=r0+(r1-r0)*j/6,aa=ang+.2*sin(i*7+j*2.1);g.lineTo(x+cos(aa)*rx*rr,y+sin(aa)*ry*rr)}
+  g.lineWidth=1.2;g.strokeStyle='#1a0c06';g.stroke()
+ }
+ g.restore()
+ if(held>=0&&told&&!broke)glow(x,y,rx*.8,'#ffd9a0',.07+.04*sin(t*2.2),.2)
+ if(shock>.02)glow(x,y,rx,'#ffe9c4',.4*shock,.22)
+ g.restore()
+}
+function correct(melody){
+ // The house keeps your notes and fixes your manners: time onto its grid, pitch onto its own figure.
+ echoCount++;manners=min(1,manners+.3)
+ const grid=20/59,m=manners
+ const out=melody.map((e,i)=>({n:rand()<m*.85?houseNotes[i%houseNotes.length]:e.n,when:max(0,e.when+(round(e.when/grid)*grid-e.when)*m)}))
+ // What it corrects, it keeps. The spoons line under the table carries the corrected hand.
+ tracks[0].forEach((ev,i)=>{if(out[i])ev.n=out[i].n})
+ return out
+}
 function utensils(){
- const st=floor(t*18)/18
+ const st=floor(t*18)/18,m=mannersVis,d=defiance
+ plate()
  for(let k of ALL){
-  const lag=t-ticks[k],q=sin(st*(1.04+k*.034)+k*5.026),s=spoonSc[k]
-  let x=spoonX[k],y=spoonY[k],sway=.024*q+.006*cos(4*st+k)
-  if(!reduced)sway+=sin(lag*10.1)*exp(-lag*2.37)*.16+((hover===k)?tanh((x-mx)/99)*.02:0)
-  let a=sway+[.045,-.062,.043,-.018,.021,-.034,.04][k]
-  x+=sin(sway)*560*s;y-=s*535*(1-cos(sway))+vel[k]*23+(.012+sin(st*1.35+k*.73))*5+(held===k?charge*57:0)
+  const lag=t-ticks[k],q=sin(st*(1.04+k*.034*(1-m))+k*5.026*(1-m)),s=spoonSc[k]
+  let x=spoonX[k],y=spoonY[k],sway=.024*q+.006*cos(4*st+k)*(1-m)
+  if(!reduced)sway+=sin(lag*10.1)*exp(-lag*2.37)*.16+((hover===k)?tanh((x-mx)/99)*.02:0)+(broke?0:d*.05*sin(t*(31+k*3)+k*2))
+  let a=sway+[.045,-.062,.043,-.018,.021,-.034,.04][k]*(1-.75*m)
+  x+=sin(sway)*560*s;y-=s*535*(1-cos(sway))+vel[k]*23+(.012+sin(st*1.35+k*.73))*5+(held===k&&!scraping?charge*57:0)
+  if(broke){
+   const age=t-(brokeTime+falls[k])
+   if(age>0){
+    const land=PLATE.y-30+((k*37)%40)-20,fall=min(1,age/.45)
+    x+=fallX[k]*fall;y=min(land,y+.5*3800*age*age)
+    const down=y>=land
+    a=down?[1.32,-1.41,1.38,-1.5,1.45,-1.36,1.4][k]:a+age*[3,-4,5,-3,4,-5,3][k]
+    spoonCtr[k]=[x,y]
+    glow(x,PLATE.y+10,133*s,'#1e0c05',.5,.16)
+    spoon(x,y,s,k,a,false,true)
+    continue
+   }
+  }
+  let pulled=false
+  if(k===pullK&&pull>.003){
+   const tx=clamp(pullX,PLATE.x-PLATE.rx+50,PLATE.x+PLATE.rx-50),ty=clamp(pullY-34,PLATE.y-110,PLATE.y-28)
+   x+=(tx-x)*pull;y+=(ty-y)*pull;pulled=true
+   a=Math.atan2(spoonX[k]-x,y+300)
+   const mag=s*2.8/6.1,nx=x+sin(a)*1600*mag,ny=y-cos(a)*1600*mag,tw=d*3*sin(t*53)
+   stroke(spoonX[k]+tw,-300,nx,ny,'#4d0e04',5*mag);stroke(spoonX[k]+tw,-300,nx,ny,'#d74a23',2*mag)
+  }
+  const awake=broke||contacts>0||held===k||hover===k||vel[k]>.06
+  lids[k]+=((awake?1:0)-lids[k])*min(1,dt*(awake?10:2.2))
   spoonCtr[k]=[x,y]
   glow(x,783+(3-abs(k-3))*4,133*s,'#1e0c05',.6,.16)
-  spoon(x,y,s,k,a)
+  spoon(x,y,s,k,a,false,pulled,lids[k])
   if(bend>.025)for(let j=0;j<3;j++){
    let q=(st*.47+k*.366+j*.333)%1,h=q*q,d=765-y
    if(d<70)continue
@@ -1342,6 +1458,62 @@ function utensils(){
    g.restore()
   }
  }
+ if(broke)aftermath()
+}
+function aftermath(){
+ const age=t-brokeTime
+ g.save();g.globalAlpha=clamp((age-2.4)*.7)
+ g.fillStyle='#0a0604c4';g.fillRect(-300,-300,2200,1600)
+ g.textAlign='center';g.font=portrait?'italic 68px Fell':'italic 52px Fell';g.fillStyle='#f4dbb5'
+ g.fillText('This morning I ate an egg.',800,489)
+ if(age>5.4){g.globalAlpha=clamp(age-5.4);g.fillText('I let the spoon touch the plate.',800,563)}
+ g.restore()
+}
+function scrapeTick(){
+ pull+=((scraping?1:0)-pull)*min(1,dt*(scraping?14:4.5))
+ mannersVis+=(manners-mannersVis)*min(1,dt*1.4)
+ if(broke&&!shownAgain&&t-brokeTime>7){shownAgain=true;ui()}
+ if(room!==0||broke||!started||lock)return
+ const on=held>=0&&pointer!==null&&onPlate(mx,my)
+ if(on&&!scraping){
+  scraping=true;pullK=held;contactTime=t;contacts++;sx=mx;sy=my
+  const p=(mx-800)/900
+  Score.fx('china',0,1.9,.42,p,.62,.2);Score.fx('nickel',.012,1.3,.2,p,.5)
+  defiance=min(1,defiance+.06)
+  if(contacts===1){Score.hush(3.2);if(!told){told=true;caption('Never let the spoon touch the plate.',true);nextHint=t+5}}
+ }else if(!on&&scraping)scraping=false
+ if(!scraping)return
+ pullX=mx;pullY=my
+ const step=hypot(mx-sx,my-sy),speed=step/max(dt,.001)
+ if(step>1.5&&scratches.length<160)scratches.push([sx,sy,mx,my])
+ sx=mx;sy=my
+ if(speed>35){Score.scrape(clamp(speed/1100),(mx-800)/900);defiance=min(1,defiance+min(step,40)/3000)}
+ Score.strain(defiance)
+ if(stage<1&&defiance>.36){stage=1;Score.hush(1.4);caption('She heard it from the kitchen.',true);nextHint=t+5}
+ if(stage<2&&defiance>.7){stage=2;caption('Every spoon in the house turned round.',true);nextHint=t+5}
+ if(defiance>=1)breakTable()
+}
+function breakTable(){
+ if(broke)return
+ broke=true;brokeTime=t;shownAgain=false;scraping=false;pull=0;release()
+ const order=[...ALL].sort((a,b)=>abs(a-pullK)-abs(b-pullK))
+ order.forEach((k,j)=>{
+  falls[k]=.35+j*.17+.05*rand();fallX[k]=(rand()-.5)*120-(k-3)*14
+  const p=(spoonX[k]-800)/800
+  Score.fx('wire',falls[k],2.6+.3*rand(),.16,p,.55,.25,.4)
+  Score.fx('china',falls[k]+.4,.42+.25*rand(),.38,p,.7,.18)
+  Score.fx('box',falls[k]+.42,.5+.2*rand(),.3,p,.4)
+  Score.fx('nickel',falls[k]+.48+.07*rand(),.6+.3*rand(),.14,p,.6)
+ })
+ Score.ending(2);Score.strain(0);caption('');ui()
+}
+function forgive(){
+ broke=false;shownAgain=false;defiance=0;stage=0;contacts=0;told=false;manners=0;echoCount=0;pull=0;pullK=-1;scraping=false
+ scratches.length=0;falls.fill(0);tracks[0]=[]
+}
+function resetTable(){
+ forgive();events=[];release();ticks.fill(-20)
+ Score.ending(-1);Score.strain(0);Score.hold(true);caption(instructions[0]);nextHint=t+3;ui()
 }
 function chorus(){
  let st=floor(t*15)/15
@@ -1574,18 +1746,18 @@ function caption(text='',story=false){
 }
 function ui(){
  $('numeral').textContent=nums[room];$('name').textContent=places[room]
- const done=complete(),below=room===4
+ const done=complete(),below=room===4||broke
  for(let tag of ['places','next','prev'])$(tag).hidden=below
- $('outcomes').hidden=!below;$('below').hidden=!done||below||unlockAt>t
+ $('outcomes').hidden=!below||(broke&&!shownAgain);$('below').hidden=!done||below||unlockAt>t
  $('caption').hidden=done&&!below&&unlockAt<=t
  icons.forEach((el,i)=>{
   el.classList.toggle('learned',tracks[i].length>=3);el.classList.toggle('here',i===room)
   el.setAttribute('aria-current',room===i?'location':'false')
  })
  if(below){
-  $('again').textContent=cut?'Set the table again':'Back upstairs'
-  $('red').hidden=cut;$('record').hidden=cut||!!$('wav').getAttribute('href')
-  $('wav').hidden=!$('wav').getAttribute('href')
+  $('again').textContent=cut||broke?'Set the table again':'Back upstairs'
+  $('red').hidden=cut||broke;$('record').hidden=cut||broke||!!$('wav').getAttribute('href')
+  $('wav').hidden=broke||!$('wav').getAttribute('href')
  }
 }
 function phrase(events){
@@ -1600,7 +1772,8 @@ function react(i,n,volume=1){
  if(room===i){last=t;ticks[n]=t;note=n}else if(room===4)fingerHits[i]=t
 }
 function take(n){
- if(!started||lock||n<0||cut)return
+ if(!started||lock||n<0||cut||broke)return
+ Score.hold(false)
  let ct=now()
  if(room===4){
   if(n===4){strings.fill(true);Score.hit(4,3,0,.65);caption('All four at once.',true)}
@@ -1635,7 +1808,7 @@ function music(){
   conduct=clamp(1-(cycle-ct)/loop)
   if(!firstEncore&&t-arrived>4.7){firstEncore=true;caption(instructions[4])}
  }else if(room<4){
-  if(held>=0&&t-holdTime>.52){
+  if(held>=0&&t-holdTime>.52&&!scraping){
    if(ct>=silence||holdIndex===0){
     let step=[[0,4,3,6],[0,2,5,1],[4,0,3,2],[0,2,4,5,1,3,6]][room],n=(held+step[holdIndex%step.length])%7
     react(room,n,.61)
@@ -1643,9 +1816,13 @@ function music(){
    }
   }else if(held<0&&!echoed&&tracks[room].length>=3&&ct>=silence){
    echoed=true
-   const melody=phrase(tracks[room])
+   let melody=phrase(tracks[room])
+   if(room===0)melody=correct(melody)
    events=melody.map(e=>({at:ct+e.when,i:room,n:e.n,amp:.69}))
-   if(t>=nextHint&&!complete()){caption(repeats[room],true);nextHint=t+3.7}
+   if(room===0){
+    const line=echoCount===1?repeats[0]:echoCount===2?'The spoons are playing it properly.':echoCount===3&&!told?'Never let the spoon touch the plate.':''
+    if(line&&(echoCount>1||t>=nextHint)){caption(line,true);nextHint=t+4.2;if(echoCount===3)told=true}
+   }else if(t>=nextHint&&!complete()){caption(repeats[room],true);nextHint=t+3.7}
   }
   if(t>nextHint&&tracks[room].length>=3&&held<0){
    caption(complete()?'':(tracks[room].length===3?'Follow the thread to another room.':''))
@@ -1661,14 +1838,15 @@ function frame(ms){
  dt=min(.11,(ms-wall)/1000);wall=ms;t+=dt
  px+=(mx-px)*(1-exp(-dt*6));py+=(my-py)*(1-exp(-dt*6))
  music()
- attack=exp(-5.9*(t-last));vel=ticks.map(x=>exp(-4.83*(t-x)));charge+=((held>=0?clamp((t-holdTime)*1.32):0)-charge)*min(1,dt*12)
- linger=held<0?0:t-holdTime
+ attack=exp(-5.9*(t-last));vel=ticks.map(x=>exp(-4.83*(t-x)));charge+=((held>=0&&!scraping?clamp((t-holdTime)*1.32):0)-charge)*min(1,dt*12)
+ linger=held<0||scraping?0:t-holdTime
+ scrapeTick()
  bend+=(clamp((linger-.7)/1.48)-bend)*(1-exp(-dt*3.05))
  playfield();grainFrame()
 }
 function enter(){
  if(started||lock||!loaded)return
- Score.start();Score.mute(muted);Score.hit(0,3,-.05,.84)
+ Score.start();Score.mute(muted);Score.hold(true);Score.hit(0,3,-.05,.84)
  lock=true;$('invite').style.opacity='0';$('shutter').classList.add('closed')
  setTimeout(()=>{
  started=true;entry=arrived=t;resize();$('invite').hidden=true;$('ui').hidden=false;caption(instructions[0]);ui()
@@ -1681,8 +1859,10 @@ function go(i){
  $('shutter').classList.add('closed')
  setTimeout(()=>{
   if(i===4)discard()
+  if(broke)forgive()
+  scraping=false;pull=0
   if(cut){tracks=[[],[],[],[]];cut=false;discard()}
-  Score.ending(-1);Score.room(i)
+  Score.ending(-1);Score.strain(0);Score.room(i);Score.hold(i<4&&!tracks[i].length)
   room=i;bend=0;linger=0;arrived=entry=t;events=[];last=-30;ticks.fill(-20);echoed=true
   strings.fill(true);fingerHits.fill(-10);cycle=now()+.22;firstEncore=false;nextHint=t+3.2
   caption(i===4?'Somebody has been learning your hand.':instructions[i],i===4)
@@ -1763,7 +1943,7 @@ $('sound').onclick=sound
 $('volume').oninput=e=>{Score.setVolume(+e.target.value/100);if(muted)sound()}
 $('full').onclick=fullscreen;if(!document.fullscreenEnabled)$('full').hidden=true
 $('record').onclick=disc;$('red').onclick=cutThread
-$('again').onclick=()=>go(cut?0:3)
+$('again').onclick=()=>broke?resetTable():go(cut?0:3)
 $('prev').onclick=()=>walk(-1);$('next').onclick=()=>walk(1)
 $('below').onclick=()=>go(4)
 icons.forEach((el,i)=>el.onclick=()=>go(i))
