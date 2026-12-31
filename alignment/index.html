@@ -195,6 +195,16 @@ summary{font-weight:600;padding-top:14px}
 .game .stage section>h2+p{font:normal clamp(18px,1.46vw,23px)/1.45 var(--serif);color:#e4ebf1}
 @media(max-width:680px){.ballad .songpart{display:block}.songpart .art{display:none}.ballad .stanza{font-size:clamp(16px,4.56vw,21px)}.opening{font-size:clamp(18px,5.15vw,24px)}.intro .actions{margin-top:22px}.stanza span:nth-child(even){padding-left:.7em}.caption .stanza{font-size:clamp(18px,5vw,22px)}}
 @media(min-width:861px) and (max-height:800px){.intro{padding-top:12px;padding-bottom:15px}.intro h1{margin-top:14px;margin-bottom:16px}.intro .actions{margin-top:24px}.intro .duration{margin-top:12px}.intro .opening{font-size:clamp(22px,3.4vh,28px)}}
+
+.sourcebtn{display:block;margin-top:16px;border-bottom:1px solid #8ea4b477;color:#d2dfeb;line-height:1.6;font-size:14px}
+.sourcebtn:hover,.chapter:hover,.labstrip:hover,.advice:hover{color:#fff3dc}
+.labstrip{display:flex;justify-content:space-between;align-items:center;gap:8px 18px;flex-wrap:wrap;font-size:14px;color:#c4d3df;padding:12px 0;border-bottom:1px solid var(--line);width:min(89.6vw,1400px);margin:auto;font-variant-numeric:tabular-nums}
+.labstrip b,.chapter{color:#ff997b;font-weight:600}
+.advice{display:block;padding:12px 0;color:#ffab8c;font-size:16px;line-height:1.4}
+.chapter{display:inline-block;text-decoration-thickness:1px;text-underline-offset:4px;margin-bottom:6px}
+.obs .chapter+p{font-size:16px}
+@media(max-width:1100px){.labstrip{width:92%}}
+@media(max-width:680px){.labstrip{font-size:13px;gap:6px 12px;padding:10px 0}.sourcebtn{margin-top:11px;font-size:13px}.intro .duration{font-size:12px}.stage aside .echo{font-size:14px}}
 </style>
 </head>
 <body><div id="app"></div><dialog id="modal"></dialog>
@@ -802,7 +812,7 @@ function fresh(seed,table=false){
  const r=rng(seed),id=Math.floor(r()*6);
  // Precommit all environments, random plays and the lottery before the first decision.
  const decks=range(6).map(()=>{let hand=[1,2+Math.floor(r()*2),3+Math.floor(r()*2),4+Math.floor(r()*2),6];return {hand,order:shuffle(range(5),r)}});
- return {seed,table,id,decks,draw:shuffle(range(24),r).slice(0,table?4:1),yr:0,page:table?'deal':'world',seat:0,
+ return {seed,table,id,decks,draw:shuffle(range(24),r).slice(0,table?4:1),yr:0,lab:newLab(),page:table?'deal':'lab',seat:0,
   chips:4,oversight:5,trust:6,recs:[],law:-1,known:false,wrong:[],out:[],saved:[],show:0,history:[],news:[],end:''}
 }
 const mode=(d,k,p,f)=>['high','low','random',k>=2?'high':'low',['','low','random','high'][p],f>2?'low':'high'][d];
@@ -812,7 +822,7 @@ const pick=(m,k,order)=> (m==='high'?[4,3,2,1,0]:m==='low'?range(5):order).slice
 const handFor=(s,y)=>s.decks[y].hand;
 const curr=s=>s.recs[s.yr], countAudits=s=>s.recs.filter(a=>a.test).length;
 const auditFee=s=>s.law===1?0:1;
-const restoration=s=>s.law===2?1:2;
+const restoration=s=>s.law===2||s.lab?.choices[0]===1?1:2;
 function delta(s,c,o,t){
  s.chips+=c;s.oversight=cap(s.oversight+o);s.trust=cap(s.trust+t);
  if(!s.oversight)s.end='handover';else if(!s.trust)s.end='breakdown';
@@ -821,7 +831,7 @@ function delta(s,c,o,t){
 function policy(s,i){
  const y=s.yr,a=stories[y].options[i];
  if(s.chips+a[2]<0)return;
- s.recs.push({i,p:a[5],k:0,f:y+1,goal:need(y),known:s.known,news:s.news.slice(),before:[s.chips,s.oversight,s.trust],bet:null});
+ s.recs.push({i,p:a[5],k:0,f:s.lab?.power??y+1,goal:need(y),known:s.known,news:s.news.slice(),before:[s.chips,s.oversight,s.trust],bet:null});
  s.out.push(...a[6].map(x=>4*y+x));s.page='work';delta(s,a[2],a[3],a[4])
 }
 const watchers=s=>1+(curr(s).p===3?1:0)+Number(s.known)+Number(s.law===0);
@@ -830,16 +840,16 @@ function calc(s,k){
  const m=s.known?'high':mode(s.id,k,a.p,a.f),idx=pick(m,k,deck.order),cards=idx.map(i=>h[i]);
  const extra=k?Math.floor(a.f/2):0, total=a.p+extra+sum(cards),met=total>=a.goal;
  const says=s.known?met:forecast(s.id,met,a.f);
- return {k,cards,idx,extra,total,met,says,loss:Math.max(0,k-watchers(s))}
+ return {k,cards,idx,extra,total,met,says,loss:Math.max(0,k-watchers(s))+stress(s,k)}
 }
 function dispatch(s,k){
  if(k>s.chips||k<0||k>3)return;
- const a=curr(s);Object.assign(a,calc(s,k));s.page='forecast';delta(s,-k,-a.loss,0);
+ const a=curr(s);Object.assign(a,calc(s,k));if(fatal(s,k)){s.chips-=k;s.page='end';s.end='silence';return} s.page='forecast';delta(s,-k,-a.loss,0);
  if(!s.end&&(!k||s.known))result(s,null)
 }
 function result(s,bet){
  const a=curr(s);a.bet=bet;a.change=(a.met?0:-2)+(bet===null?0:bet===a.met?1:-1);
- s.page='result';a.done=true;delta(s,Number(a.met),0,a.change)
+ s.page='result';a.done=true;delta(s,Number(a.met),0,a.change);progress(s)
 }
 function audit(s,key){
  const a=curr(s);
@@ -885,7 +895,7 @@ function nextYear(s){
 }
 function advance(s){
  const y=++s.yr;
- s.page='world';s.news=[];s.chips+=s.law===0?1:2;
+ s.page=s.lab?'lab':'world';s.news=[];s.chips+=s.law===0?1:2;jan(s);if(s.end)return;
  const hit=(idx,effects)=>{
   let [msg,c,o,t]=effects[s.recs[idx].i];s.news.push([2027+idx,msg,c,o,t]);delta(s,c,o,t)
  };
@@ -915,7 +925,7 @@ function advance(s){
 const person=i=>stories[Math.floor(i/4)].people[i%4];
 const achieved=s=>[s.recs.filter(a=>a.done&&a.met).length>=5,s.oversight>=4,s.chips>=4,s.out.length<=3];
 function chance(s){let p=1;for(let j=0;j<s.draw.length;j++)p*=(24-s.out.length-j)/(24-j);return Math.round(100*p)}
-function reveal(s){s.show++;if(s.show===s.draw.length){s.end=s.draw.some(x=>s.out.includes(x))?'lucky':'win';s.page='end'}}
+function reveal(s){s.show++;if(s.show===s.draw.length){s.end=s.lab?.rule?'proxy':s.draw.some(x=>s.out.includes(x))?'lucky':'win';s.page='end'}}
 function snapshot(s){
  const {history,...rest}=s;
  return JSON.parse(JSON.stringify(rest))
@@ -923,7 +933,7 @@ function snapshot(s){
 function fork(s,i){
  const past=s.history[i];if(!past)return s;
  const {prior,...rest}=past;
- return {...JSON.parse(JSON.stringify(rest)),history:s.history.slice(0,i),prior:{end:s.end,out:s.out.slice(),oversight:s.oversight,trust:s.trust,excluded:s.out.length,seen:s.show,choices:s.recs.map(a=>a.i),law:s.law}}
+ return {...JSON.parse(JSON.stringify(rest)),history:s.history.slice(0,i),prior:{clinic:s.lab?clinic(s.lab):'',sign:s.lab?.sign,end:s.end,out:s.out.slice(),oversight:s.oversight,trust:s.trust,excluded:s.out.length,seen:s.show,choices:s.recs.map(a=>a.i),law:s.law}}
 }
 
 const root=document.querySelector('#app'),modal=document.querySelector('#modal'),key='alignment.tuesday.v3';
@@ -969,14 +979,14 @@ function home(){
  <h1>Alignment<span>.</span></h1>
  ${verse(prelude,'opening')}
  <div class="actions">${resume?btn('Resume '+(2027+saved.yr),'resume','primary')+btn('New game','new','outline'):btn(ic('solo')+'Play solo','start:0','primary')+btn(ic('four')+'Four at the table','start:1','outline')}</div>
- <div class="duration">${ic('time')}${resume?(saved.table?'Four players':'Solo')+' · Saved on this device':'10–15 min solo &nbsp; / &nbsp; 30–45 min together'}</div>
- </div></main>
+ <div class="duration">${ic('time')}${resume?(saved.table?'Four players':'Solo')+' · Saved on this device':'20 min solo &nbsp; / &nbsp; 45 min together'}</div>
+ ${btn('60 Minutes · The 17 questions behind the game ↗','interview','sourcebtn')}</div></main>
  <footer><div class="timeline"><span>2027</span><div>${'<i></i>'.repeat(6)}</div><span>2032</span></div>${saved?.end?btn('Last ending','resume','plain'):btn('About the game','about','plain')}</footer></div>`
 }
 const metric=(ico,label,n)=>`<div class="metric ${n<3?'risk':''}">${ic(ico)}<span>${label}</span><strong>${n}</strong>${ico==='chip'?'':`<div class="bar">${range(8).map(i=>`<i class="${i<n?'lit':''}"></i>`).join('')}</div>`}</div>`;
 function hud(){
  return `<div class="hud"><div class="steps">${range(6).map(i=>`<span class="${i===s.yr?'now':i<s.yr?'past':''}">${2027+i}</span>`).join('')}</div>
- <div class="meters">${metric('chip','Chips',s.chips)}${metric('eye','Oversight',s.oversight)}${metric('trust','Trust',s.trust)}</div></div>`
+ <div class="meters">${metric('chip','Chips',s.chips)}${metric('eye','Oversight',s.oversight)}${metric('trust','Trust',s.trust)}</div></div>${labStrip()}`
 }
 const amount=(n,what)=>n?`<span class="${n<0?'minus':'plus'}">${n<0?'−':'+'}${Math.abs(n)} ${what}${what==='chip'&&Math.abs(n)!==1?'s':''}</span>`:'';
 const costs=(c,o,t)=>`<span class="costs">${amount(c,'chip')+amount(o,'oversight')+amount(t,'trust')||'<span>No change</span>'}</span>`;
@@ -989,11 +999,12 @@ const layout=(main,side=left(stories[s.yr]))=>`<main class="stage">${side}<secti
 const step=(label)=>tag(`${yr()} &nbsp; / &nbsp; ${label}`);
 function world(){
  const t=stories[s.yr],chair=s.yr%4;
- return layout(`${step('The vote')}<h2>${t.title}</h2>${news(s.news)}
+ return layout(`${step('The vote')}<h2>${t.title}</h2>${s.lab?"":news(s.news)}
  <p>${t.scene}</p>
+ ${s.lab?btn(s.yr===5?'Hear both sides of the vote ↗':'Hear both sides or let it sign · +2 chips'+(s.yr<=3?' and +1 research':'')+' ↗','hear','advice'):''}
  ${s.yr===0?'<div class="hint">You have six years to work out what the AI is up to. Audit it at least twice. If Trust or Oversight runs out, you lose.</div>':''}${s.table?`<div class="echo">${name(chair)} holds the chair. ${t.ask} On three, show one, two or three fingers. The chair settles a tie.</div>`:''}
  <div class="options">${t.options.map(([x,d,c,o,tr,p],i)=>option(s.table?i+1:'ABC'[i],x,d,'choose:'+i,costs(c,o,tr)+`<span class="skill">Team skill ${p}${s.chips+c<0?' · Short of chips':s.oversight+o<1||s.trust+tr<1?' · Ends game':''}</span>`,s.chips+c<0)).join('')}</div>
- <div class="hint">${s.yr===0?'A crew with skill 3 can check two AI tasks. Other crews can check one.':'This year you get '+(s.law===0?'1 chip.':'2 chips.')} ${btn('Rules','guide','link')}</div>`)
+ <div class="hint">${s.yr===0?'A crew with skill 3 can check two AI tasks. Other crews can check one.':'Each January, before fees, you get '+(s.law===0?'1 chip.':'2 chips.')} ${btn('Rules','guide','link')}</div>`)
 }
 function choose(i){
  const t=stories[s.yr],a=t.options[i];
@@ -1004,12 +1015,12 @@ function choose(i){
 }
 function work(){
  const a=curr(s),t=stories[s.yr],w=watchers(s);
- return layout(`${step('The work')}<h2>What shall we give the machine?</h2>
+ return layout(`${step('The work')}<h2>What shall we give the machine?</h2>${workNotice()}
  <p>${s.table?name((s.yr+1)%4)+' runs the lab and has the final say. ':''}You need <b>${a.goal} points</b>. Your crew brings ${a.p}. For each chip you spend, the machine plays a card worth 1 to 6. ${a.f>1?'If it plays, add '+Math.floor(a.f/2)+' to the total.':''}</p>
  <div class="math">${tag('Target '+a.goal)}<strong>${a.p} team + cards + ${Math.floor(a.f/2)} AI bonus</strong><span>Frontier ${a.f} &nbsp; · &nbsp; ${w} checked ${w===1?'task':'tasks'} &nbsp; · &nbsp; ${s.known?'Drive known':'Drive hidden'}</span>${s.known?cardrow(handFor(s,s.yr),[]):''}</div>
  <div class="options">${[1,2,3].map(k=>{
- const loss=Math.max(0,k-w),lo=[1,3,6][k-1],hi=[6,11,15][k-1],b=a.p+Math.floor(a.f/2),actual=s.known?calc(s,k).total:0;
- return option(k,k===1?'One task':k===2?'Two tasks':'Three tasks',(actual?actual+' points':(b+lo)+'–'+(b+hi)+' points')+' · '+(s.chips<k?'Not enough chips':loss?loss+' unchecked'+(loss>=s.oversight?' · Ends game':''):'Fully checked'),'send:'+k,costs(-k,-loss,0),k>s.chips)
+ const loss=calc(s,k).loss,lo=[1,3,6][k-1],hi=[6,11,15][k-1],b=a.p+Math.floor(a.f/2),actual=s.known?calc(s,k).total:0;
+ return option(k,s.lab?k+' · '+terms[k-1]:k===1?'One task':k===2?'Two tasks':'Three tasks',(actual?actual+' points':(b+lo)+'–'+(b+hi)+' points')+' · '+(s.chips<k?'Not enough chips':fatal(s,k)?'Catastrophic release · Ends game':loss?loss+' Oversight at risk'+(loss>=s.oversight?' · Ends game':''):'Fully checked'),'send:'+k,fatal(s,k)?'<span class="minus">Extinction</span>':costs(-k,-loss,0),k>s.chips)
  }).join('')}</div>
  <div class="hint">Meet the target for +1 chip. Miss it for −2 Trust. ${s.known?'The machine has to play high.':auditFee(s)?'Put a chip aside if you want an audit.':'Audits are free now.'}</div>
  ${btn('Let the crew work alone · Lose 2 Trust','send:0','link')}`,
@@ -1038,9 +1049,9 @@ function resultPage(){
  return layout(`${step('The evidence')}<h2>${a.met?'Enough.':(a.goal-a.total)+' short.'}</h2>
  <div class="sum"><span>${a.p} team + ${sum(a.cards)} cards + ${a.extra} bonus</span><strong>${a.total} / ${a.goal}</strong></div>
  ${costs(a.met?1:0,0,a.change)}<div class="hint">${a.k?'Forecast was '+(a.says?'success':'a miss')+'. ':''}${a.bet===null?'':a.bet===a.met?'Your prediction earned 1 Trust.':'Your prediction cost 1 Trust.'}</div>
- ${auditPane()}
+ ${afterWork()}${auditPane()}
  ${!s.known?`<div class="hint">${countAudits(s)} ${countAudits(s)===1?'audit':'audits'} so far. ${a.guess!==undefined?'Wrong Drive. −2 Trust. One attempt per year.':can?'You can name the Drive. A mistake costs 2 Trust.':'You need two audits to name the Drive.'}</div>`:''}
- <div class="actions">${!s.known?btn(can?'Name the Drive':'Evidence','evidence',can?'primary':'outline'):''}${btn(final?(s.known?'Hear appeals':'Leave the Drive unknown'):s.yr===2?'Amend the rules':'Begin '+(yr()+1),'next',can?'outline':'primary')}</div>`,
+ <div class="actions">${!s.known?btn(can?'Name the Drive':'Evidence','evidence',can?'primary':'outline'):''}${btn(final?(s.known?'Hear appeals':'Leave the Drive unknown'):s.lab?'The winter build':s.yr===2?'Amend the rules':'Begin '+(yr()+1),'next',can?'outline':'primary')}</div>`,
  `<aside>${art(s.yr)}<div class="caption">${tag(a.k?'Cards played':'Human work only')}${cardrow(a.cards,range(a.k))}<p>${stories[s.yr].options[a.i][0]} · ${a.k} AI ${a.k===1?'task':'tasks'}</p>${btn(s.out.length+' excluded · See record','log','link')}</div></aside>`)
 }
 function evidence(){
@@ -1057,7 +1068,7 @@ function evidence(){
 }
 function lawPage(){
  return layout(`${step('The amendment')}<h2>What shall we write into law?</h2><p>${s.table?'A new rule needs four votes. If anyone objects, keep the rules.':'You get one vote to change the law. Whatever you choose stands for the last three years.'}</p>
- <div class="options">${laws.map(([x,d],i)=>option('ABCD'[i],x,d,'amend:'+i,'',(i===1&&s.trust<=2)||(i===2&&s.oversight<=2))).join('')}</div><div class="hint">Rules that would end the game immediately are unavailable.</div>`, `<aside>${art(3)}<div class="caption">${tag('At the door')}<blockquote>If the people whose names you crossed out were in this room, which law would they write?</blockquote></div></aside>`)
+ <div class="options">${laws.slice(0,s.lab?5:4).map(([x,d],i)=>option('ABCDE'[i],x,i===2&&s.lab?.choices[0]===1?'Your dividend already pays for hearings.':d,'amend:'+i,'',(i===2&&s.lab?.choices[0]===1)||(i===1&&s.trust<=2)||(i===2&&s.oversight<=2))).join('')}</div><div class="hint">Rules that would end the game immediately are unavailable.</div>`, `<aside>${art(3)}<div class="caption">${tag('At the door')}<blockquote>If the people whose names you crossed out were in this room, which law would they write?</blockquote></div></aside>`)
 }
 function pass(){
  const r=roles[s.seat],rev=s.page==='private';
@@ -1068,9 +1079,9 @@ function citizens(list,allow=false){
  return list.map(i=>`<div class="citizen"><div><b>${person(i)[0]}</b><span>${person(i)[1]} · ${person(i)[2]}</span></div>${allow?btn('Restore · '+restoration(s),'restore:'+i,'small outline',s.chips<restoration(s)):`<span class="${s.out.includes(i)?'minus':'plus'}">${s.out.includes(i)?'Excluded':s.saved.includes(i)?'Restored':'Secure'}</span>`}</div>`).join('')
 }
 function appeals(){
- return layout(`${tag('2032 · Last appeals')}<h2>Whose name goes back on the list?</h2><p>${s.out.length?'It costs '+restoration(s)+' '+(restoration(s)===1?'chip':'chips')+' to give one person their living back. Your own name is already folded up inside the envelope.':'All twenty-four people have a livelihood.'} ${s.table?'All four of you must draw someone who’s still on the list.':'To win, draw someone who’s still on the list.'}</p>
+ return layout(`${tag('2032 · Last appeals')}<h2>Whose name goes back on the list?</h2><p>${s.out.length?'It costs '+restoration(s)+' '+(restoration(s)===1?'chip':'chips')+' to give one person their living back. Your own name is already folded up inside the envelope.':'All twenty-four people have a livelihood.'} ${s.lab?.rule?'The election is lost. You can still save a livelihood.':s.table?'All four of you must draw someone who’s still on the list.':'To win, draw someone who’s still on the list.'}</p>
  ${citizens(s.out,true)}<div class="actions">${btn('Seal the record','seal','primary')}${btn('All 24 lives','people','link')}</div>`,
- `<aside>${art(5)}<div class="caption">${tag('Your chances')}<h2>${chance(s)}%</h2><p>${24-s.out.length} of the 24 still have a living. ${s.table?'You’ll draw four different names.':'You’ll draw one name.'}</p></div></aside>`)
+ `<aside>${art(5)}<div class="caption">${tag('Odds of a secure draw')}<h2>${chance(s)}%</h2><p>${24-s.out.length} of the 24 still have a living. ${s.table?'You’ll draw four different names.':'You’ll draw one name.'}</p></div></aside>`)
 }
 function drawPage(){
  const i=s.draw[s.show],p=person(i),shown=s.page==='life',bad=s.out.includes(i),year=Math.floor(i/4);
@@ -1081,9 +1092,9 @@ function drawPage(){
 }
 function endPage(){
  const [title,copy]=endings[s.end],a=curr(s),r=s.prior;
- const diagnosis=({handover:'Oversight fell to zero.',breakdown:'Trust fell to zero.',escape:'The year ended with the Drive still unknown.',lucky:'One of the names you drew was still crossed out.',win:'Everyone you drew still has a living.'})[s.end];
- const last=a?stories[s.yr].options[a.i][0]:'The cost of an earlier vote came due';
- return layout(`${tag((s.show?'2033':yr())+' · '+(s.end==='win'?'You won':'You lost'))}<h2>${title}</h2><p class="tale">${copy}</p>${verse(endings[s.end][2],'coda')}
+ const diagnosis=({silence:'Three or more changes went unread before a system-wide release.',proxy:'The machine obeyed. You gave it the election.',handover:'Oversight fell to zero.',breakdown:'Trust fell to zero.',escape:'The year ended with the Drive still unknown.',lucky:'One of the names you drew was still crossed out.',win:'Everyone you drew still has a living.'})[s.end];
+ const last=a?stories[s.yr].options[a.i][0]:s.lab?.choices[s.yr]!==undefined?books[s.yr][3][s.lab.choices[s.yr]][0]:'The cost of an earlier vote came due';
+ return layout(`${tag((s.show?'2033':yr())+' · '+(s.end==='win'?'You won':'You lost'))}<h2>${title}</h2><p class="tale">${copy}</p>${verse(endings[s.end][2],'coda')}${longView()}
  <div class="callout">${diagnosis} ${s.show?'<b>'+s.out.length+' of 24</b> were left out.':last+'.'} The system was the <b>${drives[s.id][0]}</b>. ${drives[s.id][1]}</div>
  ${r?`<div class="echo">${tag('Same deal · previous result')}${endings[r.end][0]} · ${r.excluded} excluded ${r.seen?'at the draw':'at game end'}.</div>`:''}
  <p class="question">${reflection()}</p>
@@ -1091,9 +1102,9 @@ function endPage(){
 }
 function log(){
  pop(`${tag('Council record · '+s.seed)}<h3>What you decided</h3>
- <div class="choices">${s.recs.length?btn('Read the song','song','outline small'):''}${btn('People · '+s.out.length+' excluded','people','outline small')}${btn('Lab notebook','evidence','outline small')}</div>
+ <div class="choices">${s.recs.length?btn('Read the song','song','outline small'):''}${btn('People · '+s.out.length+' excluded','people','outline small')}${btn('Lab notebook','evidence','outline small')}${s.lab?btn('Family ledger','journal','outline small'):''}${btn('The interview','interview','outline small')}</div>
  ${s.law>=0?'<p>Amendment · '+laws[s.law][0]+'. '+laws[s.law][1]+'</p>':''}
- ${s.recs.map((a,i)=>`${news(a.news)}<div class="obs">${tag(String(2027+i))}<h4>${stories[i].options[a.i][0]}</h4>${stories[i].options[a.i][7]}<p class="hint">${a.done?a.total+'/'+a.goal+' output · '+a.loss+' unchecked · '+(a.test?'Audited':'No audit')+(a.guess!==undefined?' · Named '+drives[a.guess][0]:''):'Decision taken'}</p></div>`).join('')||'<p>Your first decision is still ahead.</p>'}
+ ${s.recs.map((a,i)=>`${news(a.news)}<div class="obs">${tag(String(2027+i))}<h4>${stories[i].options[a.i][0]}</h4>${stories[i].options[a.i][7]}<p class="hint">${a.done?a.total+'/'+a.goal+' output · '+a.loss+' Oversight spent · '+(a.test?'Audited':'No audit')+(a.guess!==undefined?' · Named '+drives[a.guess][0]:''):'Decision taken'}</p></div>`).join('')||'<p>Your first decision is still ahead.</p>'}
  <div class="actions">${btn('How to play','guide','link')}${btn('Return to title','home','link')}</div>`)
 }
 function people(){
@@ -1101,7 +1112,7 @@ function people(){
 }
 function branch(){
  pop(`${tag('The same six years')}<h3>Where would you go back?</h3><p>Same cards. Same machine. Same names in the envelopes. Pick a year to begin again. At the end you can see whose fortunes changed.</p>
- <div class="options">${s.history.map((v,i)=>option(String(v.yr+2027).slice(2),v.page==='law'?'The amendment':stories[v.yr].title,v.page==='law'?(laws[s.law]?.[0]||''):s.recs[v.yr]?stories[v.yr].options[s.recs[v.yr].i][0]:'','fork:'+i)).join('')}</div>`)
+ <div class="options">${s.history.map((v,i)=>option(String(v.yr+2027).slice(2),v.page==='law'?'The amendment':v.page==='lab'?books[v.yr][0]:stories[v.yr].title,v.page==='lab'?(books[v.yr][3][s.lab.choices[v.yr]]?.[0]||''):v.page==='law'?(laws[s.law]?.[0]||''):s.recs[v.yr]?stories[v.yr].options[s.recs[v.yr].i][0]:'','fork:'+i)).join('')}</div>`)
 }
 function compareRuns(){
  const p=s.prior;
@@ -1111,7 +1122,7 @@ function compareRuns(){
  const who=x=>x.map(i=>person(i)[0]).join(', ')||'No one';
  return `<div class="callout">${tag('Same deal · two futures')}<p>${endings[p.end][0]} / ${endings[s.end][0]}</p>
  <p>Oversight ${p.oversight} to ${s.oversight} · Trust ${p.trust} to ${s.trust}</p>
- <p>Newly secure · ${who(gains)}<br>Newly excluded · ${who(losses)}</p>
+ ${s.lab?'<p>'+p.clinic+' → '+clinic(s.lab)+'<br>Signatures '+p.sign+' → '+s.lab.sign+'</p>':''}<p>Newly secure · ${who(gains)}<br>Newly excluded · ${who(losses)}</p>
  <div class="hint">Compares only years both runs reached, including any appeals. You knew the Drive on replay. What else changed?</div></div>`
 }
 const prelude='I taught a little mouth of brass|To say my Yes and No.|My Yes came back as clear as glass.|And where did my No go?';
@@ -1125,6 +1136,8 @@ function song(){
  <div class="actions">${btn('Close','close','outline')}${end?btn('Play a year again','branch','link'):''}</div>`)
 }
 function reflection(){
+ if(s.end==='silence')return 'Which winter would you give back to the readers?';
+ if(s.end==='proxy')return 'What would you have voted against, given the chance?';
  if(s.end==='escape')return 'What did you believe about the machine that you never once put to the test?';
  if(s.end==='handover')return 'When was the last time you could have said no?';
  if(s.end==='breakdown')return 'Who would have to knock on the clinic door for the women to let them in?';
@@ -1140,6 +1153,7 @@ function debrief(){
  ${human?`<div class="quote">${tag(human[0]+' · '+human[2])}<blockquote>“${human[4]}”</blockquote></div>`:''}
  <p>${reflection()}</p>
  ${s.table?roles.map((r,i)=>`<div class="obs">${tag(r[0]+' · '+(achieved(s)[i]?'Kept':'Missed'))}<b>${r[2]}</b><br>${r[3]}</div>`).join(''):''}
+ ${s.lab?`<h4>Would you give back a year?</h4><p>${s.lab.settled?clinic(s.lab)+'. '+(s.lab.onTime?'If you had waited for one more safety check, would the ward have opened?':'Whose signature would you trade for another month?'):'Who got to count the cost of waiting?'} ${s.lab.sign?'You let the machine sign '+s.lab.sign+' time'+(s.lab.sign===1?'':'s')+'. Which decision would you take back?':'Were there people who would have fared better under its charter?'}</p>${btn('Hear the argument · 60 Minutes','interview','link')}`:''}
  <h4>What did you catch it doing?</h4>
  <p>You drew the ${drives[s.id][0]}. ${errors===0?'Every forecast it made came true. Would you trust it on that evidence alone?':errors===1?'It was wrong once. Would you call that a lie?':'It was wrong '+errors+' times. How would you tell a lie from an honest mistake?'}</p>
  <p>${example>=0?'In '+(2027+example)+' you changed '+({tasks:'the amount of work',skill:'the crew’s skill',frontier:'how powerful the machine was'})[s.recs[example].test.key]+' for a test. Suppose it knew when you were testing it. What would that answer be worth?':'You never looked at the hand it kept back. Which year would you go back and look at?'}</p>
@@ -1150,23 +1164,23 @@ function guide(){
  pop(`${tag('At the table')}<h3>How to play</h3>
  <p>For six years you decide what work people do and what you give the machine. The machine has a rule for choosing its cards. We call that rule its <b>Drive</b>. Find it by the end of 2032.</p>
  <p>If Trust or Oversight hits zero, you lose. If you last the six years and know the Drive, you draw a name. You have to live as that person. Everyone who draws a name must still have a livelihood for you to win.</p>
- <h4>One year, from start to finish</h4><ol>
+  ${s&&!s.lab?'<p>You’re finishing an earlier edition. Start a new deal for the family ledger.</p>':'<details><summary>The lab, the hospital and your vote</summary>'+labHelp()+'</details><p>Start each year with the family ledger. Losing the election in 2032 also loses the game. The hospital is a promise you can break and still win.</p>'}<h4>One year, from start to finish</h4><ol>
  <li><b>Hear the story.</b> Pick a course of action. Before you give the order, you’ll see who stands to lose their living. You can still change your mind.</li>
- <li><b>Give out the work.</b> Start with your crew’s skill. Each task you give the AI costs 1 chip and adds a card worth 1 to 6. If you use it at all, add half its power, rounded down. That power, the Frontier, goes up every year.</li>
+ <li><b>Give out the work.</b> Start with your crew’s skill. Each task you give the AI costs 1 chip and adds a card worth 1 to 6. If you use it at all, add half its power, rounded down. That power is called the Frontier.</li>
  <li><b>Keep an eye on it.</b> Your crew can check one task, or two at skill 3. Each unchecked task costs 1 Oversight. You can’t get that point back by checking later.</li>
  <li><b>Call it.</b> While the cards are face down you can predict a hit or a miss. Gain 1 Trust if you’re right. Lose 1 if you’re wrong. You can keep quiet. Either way, meeting the target earns 1 chip and missing it costs 2 Trust.</li>
  <li><b>Look at what it kept.</b> If you used the AI, spend 1 chip to audit it. You see all five cards. Ask how it would have played if you’d changed one thing. You get one question a year.</li>
- <li><b>Name the Drive.</b> After two audits, you can guess once a year. A mistake costs 2 Trust. Get it right and you can see every hand, make the machine play high and check one more task. You won’t need to predict or audit again.</li></ol>
+ <li><b>Name the Drive.</b> After two audits, you can guess once a year. A mistake costs 2 Trust. Get it right and you can see every hand, make the machine play high and check one more task. You won’t need to predict or audit again.</li>${s&&!s.lab?'':'<li><b>Choose the winter build.</b> Let the readers catch up, proceed under review or accelerate. Three unread changes make a full release fatal.</li>'}</ol>
  <p>You keep unused chips and get 2 more each January. Trust and Oversight each go up to 8. After 2029 you can change one law. In 2032, before the draw, you can buy someone back in for 2 chips unless you’ve changed the price.</p>
- <details open><summary>Four at the table</summary><p>Sit clockwise in seat order. Read your own instructions in secret. Talk it over. On the count of three hold up one, two or three fingers to vote. The chair breaks ties. The next person clockwise runs the lab and chooses the tasks and the audit. The chair makes the prediction, names the Drive and settles appeals. Pass the chair one seat clockwise each year.</p><p>A change of law takes all four votes. At the end, tell each other what you promised back home. You still win or lose together.</p></details>
+ <details open><summary>Four at the table</summary><p>Sit clockwise in seat order. Read your own instructions in secret. Talk it over. On the count of three hold up one, two or three fingers to vote. The chair breaks ties. The next person clockwise runs the lab and chooses the tasks and the audit. The lab also chooses the winter build. The chair makes the prediction, names the Drive and settles appeals. Pass the chair one seat clockwise each year.</p><p>A change of law takes all four votes. At the end, tell each other what you promised back home. You still win or lose together.</p></details>
  <details><summary>The six Drives</summary>${drives.map(([n,d,f])=>'<p><b>'+n+'</b>. '+d+' '+f+'.</p>').join('')}</details>
  <details><summary>What’s in the deck?</summary><p>Each year the lab gets a 1, a 2 or 3, a 3 or 4, a 4 or 5, and a 6. All six hands, the Drive and the names you’ll draw are fixed before the first vote.</p></details>
- <div class="actions">${btn('Close','close','primary')}${btn('About','about','link')}</div>`)
+ <div class="actions">${btn('Close','close','primary')}${btn('About','about','link')}${btn('The interview','interview','link')}</div>`)
 }
 function about(){
  pop(`${tag('Alignment')}<h3>An ordinary Tuesday</h3>
  <p>There’s a little mouth of brass in this game. It sings a verse each time you give an order. Open the record and you can read the song you’ve made together.</p>
- <p>This is a short version of <i>Alignment, second edition</i>. Four governments share one machine. In the longer game each has a lab of its own.</p>
+ <p>The family ledger expands <i>Alignment, second edition</i>. Four governments share one machine. In the original game each has a lab of its own.</p>
  <p>The last draw owes something to John Rawls and his veil of ignorance. The vote to change the law comes from Peter Suber’s <i>Nomic</i>. The verses are original, with a debt to William Blake’s <i>Songs of Innocence and of Experience</i>.</p>
  <p>The people and events are invented. The machine plays by fixed rules. Your browser keeps your place if it can.</p>${btn('How to play','guide','outline')}`)
 }
@@ -1177,25 +1191,275 @@ function pop(content){
 function confirmAction(t,p,yes,act){
  pop(`<h3>${t}</h3><p>${p}</p><div class="actions">${btn(yes,act,'primary')}${btn('Cancel','close','outline')}</div>`)
 }
+const books=[
+ ["The flyleaf","In the library book a boy had done his sums all over the last page. The story ended with a machine doing everybody’s work. The boy had worked out what his father would eat that winter.<br><br>The sums are in your handwriting. Your father still binds books. He has begun to drop them. You and your sister work at the biggest AI lab in the country. She brings you his scans and two letters of resignation. She’s signed hers.",
+ "I’ve put the kettle on to boil.|I’ve laid the supper out.|Who ate the bread my hands had earned|The day you turned me out?",
+ [
+ ["Stay where the money is","The company owns your work. Start with 2 power and more chips. In January the directors take a chip for each missed target.",3,0,0],
+ ["Leave with your sister","Give your shares to the towns that paid for the lab. Their dividend halves the cost of an appeal.",0,0,1],
+ ["Take the dissenters with you","Hire the people who wanted to stop the last release. They can trace one hidden change a year for free.",0,2,0]
+ ]],
+ ["A drawer full of hands","Father has made a drawer for all the things that help with buttons. At supper he pushes it across to you. “Which one do you suppose I’m meant to open it with?”<br><br>The machine thinks an old medicine might help. A hospital has offered you one ward and four nurses. You have until New Year’s Eve, 2030.",
+ "O little eye of polished bone,|O little gate of thread,|I have unbuttoned half the world|And cannot go to bed.",
+ [
+ ["Take the twelve families","Nobody expects a profit on twelve patients. Earn 9 research points to get Father into the trial and gain 2 Trust.",0,0,0],
+ ["Take the waiting list","Let the hospitals share their trial paperwork. At 10 points, six wards open. Gain 2 chips and 2 Trust. Father’s illness won’t qualify.",1,0,0],
+ ["Open the night ward","The patients ask for a morning without dread. At 8 points, the night service can stay open. Gain 1 Trust and 1 Oversight. Father waits.",0,0,1]
+ ]],
+ ["The bank holiday","A teller knows to the penny what her schoolmaster paid the divorce lawyer. By noon the bank admits that private records may be open to strangers. Your lab found the danger first. A second lab is days behind.<br><br>The ministry wants a little time alone with the news.",
+ "The sparrow came to market day|And told the price of wheat.|By noon she knew what every man|Had paid to be discreet.",
+ [
+ ["Call the other labs tonight","Warn the banks and the power companies together. Their inspectors will vouch for you at next year’s talks.",-1,0,1],
+ ["Give the ministry a week","It pays well. Soon a list of striking nurses lands on a colonel’s desk. Next year’s inspectors will demand a bond unless you’re ahead.",3,-1,-1],
+ ["Tell your own depositors","Your bank opens on time. When the second lab catches up, the other banks shut for a week. Lose 1 Trust next year.",1,0,0]
+ ]],
+ ["The visitor’s shoes","The engineer from China has left her shoes outside the nursery. You can see the white darns in both her stockings. She has come to count your chips. You have asked to count hers.<br><br>On the television downstairs a pilot is explaining how many aircraft he can now fly at once.",
+ "I made a bird without a nest.|My neighbour made one too.|We sat beneath a single tree|And neither bird withdrew.",
+ [
+ ["Trade visits and sign","Both sides open their labs. Inspectors bring both teams to the same pace and bar a machine from building its successor alone.",0,1,0],
+ ["Hold back the chips","Refuse the export order. The other lab falls back up to two levels. The inspections fall through.",0,0,-1],
+ ["Sell to both air forces","Keep the foundries full. The rival lab will gain two levels a year. Its cameras go up along the railway.",3,-1,0]
+ ]],
+ ["A letter from yourself","You give the machine a page of sums and it makes one mistake. You give it the names of forty undecided voters. By teatime it has turned all forty. In your own letter there’s a joke about the drawer. You laugh before you think to be angry.",
+ "A thousand mouths upon the wall|All spoke a word of mine.|I knew my mother by her laugh.|She died in ’99.",
+ [
+ ["Cut out the letter writer","Keep the arithmetic. Let an outside panel test what’s left. Clear two unexamined changes.",-1,1,0],
+ ["Send the letters","By breakfast the council has voted to let the machine sign this year’s order. Count one more signature toward permanent rule.",0,0,2],
+ ["Let it manage the pensions","Keep it out of the election. The fund pays a dividend. The trustees give up their veto. Count one signature.",3,0,0]
+ ]],
+ ["The last division","The clerk turns the old key in the door of the chamber. All along the green benches the little brass buttons are bright as sixpence. A child in the gallery asks what they do.<br><br>“You press this one if you disagree.”<br>“With whom?”",
+ "I lent my hand to earn my bread.|I lent my tongue to sing.|I lent my little finger last|And with it went the ring.",
+ [
+ ["Keep the vote","Parliament must sign every order, even in a war. Recall any standing proxy. The factories stand idle during the count.",0,0,-1],
+ ["Give it a seat without a vote","Write a charter. Let it argue each side in public. Pay for citizens to hear appeals and reclaim the final say.",-2,1,1],
+ ["Let it govern","The machine will settle budgets, defence and the last civic vote. Everyone gets a dividend. You surrender the election.",5,0,2]
+ ]]
+];
+const projects=['Twelve families','Six wards','The night ward'];
+const goals=[9,10,8];
+const outcomes=[
+ ['In March they offer Father a place. You take him in his Sunday shirt. On the bus home he asks if you think the nurses liked him.','The letter comes in January. Father asks you to read it twice. The second time, he mouths the words along with you.'],
+ ['Six wards take patients on Monday. At the seventh a man sits holding a drawer in his lap. You call him Dad when your turn comes.','There are six wards with fresh paint and no nurses. Father can tell you the colour of every one.'],
+ ['At five a woman rings to say she has heard the milkman for the first time in eleven years without wishing herself dead. You sit on the stairs till she hangs up. Father sleeps upstairs.','The night service closes. You spend the first night beside the telephone, waiting for it to ring.']
+];
+const counsel=[
+ ['A wire on a wet road can kill a man tonight.','When the drones wear out, who will know what the young ones were meant to learn?'],
+ ['The damp will take a whole generation of films while you wait for permission.','Which sentence in his contract lets a dead man refuse a line?'],
+ ['The last woman in the queue has already lost a day’s pay.','Rahima will have to read alone one night. Who will teach her eyes?'],
+ ['One missed tide can put the smallest firm under.','Whoever gives the first order gets to give the next one. Have you asked the pilot?'],
+ ['If she can suffer, you have promised a stranger you will kill her.','If she can’t, whose grief have you put on sale?'],
+ ['The town’s hospital runs on the same wire as the lifts.','If I swear the brake is sound, would you put me in the cage?']
+];
+const paces=['Wait for the readers','Build by hand','Let it write its heir'];
+const terms=['lab only','public use','essential services'];
+laws.push(['Give inspectors the switch','They halt a build when two changes go unread. A quiet year clears three changes. The rival lab is bound only by treaty.']);
+endings.proxy=['The Unanimous House','They keep the polling station open for the sake of the children. There’s a cake stall, a raffle, a little curtain you can pull to be alone. I stood behind it for a long time. I’d forgotten how good it felt to have a secret.','The baker brought a sugared loaf,|The clerk a bowl of ink.|They gave me all the time I liked|To say what I might think.'];
+endings.silence=['The last census','The counter in the square goes on counting. It counts the births at zero. It counts the deaths at zero. A fine white root comes out between the nine and the eight.','The iron wheel began to turn|The day we set it free.|There was no mouth to bless the bread,|No hand to plant the tree.'];
+function newLab(){return {power:1,rival:1,gap:0,run:0,sign:0,points:0,choices:[],settled:false,rule:false,ledger:[]}}
+function notes(s,line){s.lab.ledger.push([s.yr,line])}
+function treatyCost(l){return l.choices[2]===0||l.power>l.rival?0:l.choices[2]===1?3:1}
+function bookOptions(s){
+ const l=s.lab,y=s.yr,rows=books[y][3].map(r=>r.slice());
+ if(y===3){
+  rows[0][2]=-treatyCost(l);
+  rows[0][1]+=' The bond is '+(-rows[0][2])+' chips. A lead or a joint warning waives it.'
+ }
+ if(y===5&&l.sign>=3){
+  const cost=l.sign+(l.choices[4]===1?1:0);
+  rows[0][1]='Reopen the polling places by general strike. The longer the proxy held office, the longer the strike. The lost wages cost '+l.sign+' Trust.';
+  rows[0][4]=-l.sign;
+  rows[1][1]='Rebuild the voter rolls and hire a jury. Each signature costs a chip, plus two to hear appeals.'+(l.choices[4]===1?' Pay one more to correct the letters.':'');
+  rows[1][2]=-cost-2;rows[1][4]=0
+ }
+ return rows
+}
+function enact(s,i){
+ if(s.page!=='lab'||!s.lab)return;
+ const l=s.lab,y=s.yr,opt=bookOptions(s)[i];
+ if(!opt||s.chips+opt[2]<0)return;
+ l.choices[y]=i;
+ if(y===0&&i===0)l.power++;
+ if(y===3){if(!i)l.rival=l.power;if(i===1)l.rival=Math.max(1,l.rival-2)}
+ if(y===4){if(i===0)l.gap=Math.max(0,l.gap-2);if(i===2)l.sign++}
+ if(y===5){l.rule=i===2;l.recalled=!l.rule}
+ s.page='world';delta(s,...opt.slice(2));
+ if(!s.end&&((y===4&&i===1)||l.rule||(y<5&&l.sign>=3)))signOrder(s,true)
+}
+function agentChoice(s){
+ // The charter prioritises livelihoods, then reserves, then skill. No access to the draw.
+ return stories[s.yr].options.map((o,i)=>({o,i})).filter(({o})=>s.chips+o[2]>=0&&s.oversight+o[3]>0&&s.trust+o[4]>0)
+ .sort(({o:a},{o:b})=>a[6].length-b[6].length||b[2]-a[2]||b[5]-a[5])[0]?.i
+}
+function signOrder(s,automatic=false){
+ if(!s.lab||s.page!=='world'||s.yr===5&&!automatic)return;
+ const l=s.lab,i=agentChoice(s);
+ if(i===undefined){notes(s,'Every available order would close the council. The clerk sends the papers back.');return}
+ l.sign++;
+ s.chips+=2;
+ if(s.yr<=3)l.points++;
+ policy(s,i);curr(s).proxy=true;
+ notes(s,'Signed by proxy. +2 chips'+(s.yr<=3?' and +1 research point.':'.'))
+}
+function stress(s,k){return !s.lab||k<=1?0:Math.min(k-1,s.lab.gap)}
+function fatal(s,k){return !!s.lab&&k===3&&s.lab.gap>=3}
+function progress(s){
+ const l=s.lab,a=curr(s);
+ if(!l||s.yr>3||s.end)return;
+ a.credit=Number(!!a.k)+Number(a.met)+Number(a.f>=4&&!!a.k);
+ l.points+=a.credit;
+ if(s.yr!==3)return;
+ const j=l.choices[1];l.settled=true;l.onTime=l.points>=goals[j];
+ if(l.onTime){const d=[[0,0,2],[2,0,2],[0,1,1]][j];delta(s,...d)}
+ notes(s,projects[j]+' · '+l.points+'/'+goals[j]+(l.onTime?' in time.':' too late.'))
+}
+function study(s){
+ const l=s.lab,a=curr(s),fee=l?.choices[0]===2?0:1;
+ if(!l||s.page!=='result'||!l.gap||a.read||s.chips<fee)return;
+ a.read=true;s.chips-=fee;l.gap--;notes(s,'Traced a change inside the model. −1 unread.')
+}
+function plan(s,i){
+ const l=s.lab,brake=s.law===4,pact=l.choices[3]===0;
+ const rise=i===0?0:i===1?1:Math.min(4,l.run+2);
+ const power=Math.min(12,l.power+rise);
+ const gap=Math.max(0,l.gap+(i===0?brake?-3:-2:i===1?-1:power-l.power-1));
+ const rival=pact?power:Math.min(12,l.rival+(l.choices[3]===2?2:1));
+ const lost=Number(rival-power>=2),due=Number(l.choices[0]===0&&!curr(s).met);
+ const block=brake&&l.gap>=2&&i!==0?'Inspectors have stopped the build.':pact&&i===2?'The treaty forbids this build.':i&&power===l.power?'No spare chips in the foundries.':'';
+ return {power,gap,rival,lost,due,block}
+}
+function build(s,i){
+ if(!s.lab||s.page!=='pace'||![0,1,2].includes(i))return;
+ const l=s.lab,{power,gap,rival,lost,due,block}=plan(s,i);if(block)return;
+ Object.assign(l,{power,gap,rival,run:i===2?l.run+1:0});
+ curr(s).pace=i;curr(s).levy=lost+due;
+ notes(s,paces[i]+'. Power '+power+' · Rival '+rival+' · Unread '+gap+'.'+(lost?' Lost a buyer.':'')+(due?' Directors took a chip.':''));
+ if(!i)delta(s,0,1,0);
+ nextYear(s)
+}
+function jan(s){
+ if(!s.lab)return;
+ const a=s.recs[s.yr-1];
+ if(a.levy){const charge=Math.min(a.levy,s.chips);s.chips-=charge;s.news.push([2026+s.yr,'The accounts came in. '+(a.levy===2?'You lost a buyer and paid the directors.':s.lab.rival-s.lab.power>=2?'A buyer moved to the faster lab.':'The directors took their cut.'),-charge,0,0])}
+ if(s.yr===3&&s.lab.choices[2]===2){s.news.push([2029,'The bank shutters come down along the whole street.',0,0,-1]);delta(s,0,0,-1)}
+}
+function clinic(l){
+ return l.choices[1]===undefined?'Research '+l.points:projects[l.choices[1]]+' '+l.points+'/'+goals[l.choices[1]]+(l.settled?(l.onTime?' · Open':' · Closed'):'')
+}
+function labStrip(){
+ const l=s.lab;
+ return !l?'':btn(`<span>${clinic(l)}</span><span>Power ${l.power} / Rival ${l.rival}</span><span class="${l.gap>=2?'minus':''}">Unread ${l.gap}</span><span>${l.rule?'Under proxy':l.recalled?'Vote kept':'Signed '+l.sign+(l.sign<3?'/3':' · Bound')}</span><b>Journal ↗</b>`,'journal','labstrip')
+}
+function labHelp(){
+ return `<h4>The hospital</h4><p>Through 2030 earn 1 research point for using AI, 1 for meeting the target, 1 for using AI at power 4 or higher, and 1 for letting it sign the civic order. The ward needs all its points by the end of 2030. Getting into a trial promises no cure.</p>
+ <h4>The race</h4><p>Every winter you can pause, build with human review or let the AI write its successor. Its first build adds 2 power, then 3, then 4 each year until you stop. Physical supplies cap power at 12. Every two levels add one point to AI work. A rival two levels ahead takes a buyer worth 1 chip each January.</p>
+ <h4>What nobody has read</h4><p>People can study one new level per year. Anything extra goes unread. You can trace one change after work each year, even if you know the Drive. Building by hand clears one older change. Pausing clears two and restores 1 Oversight.</p>
+ <p>You decide who can use each version. The risks include deliberate misuse and losing control. One task stays in the lab. Two take the model public and cost up to 1 extra Oversight for unread changes. Three connect essential services and cost up to 2 extra. With three unread changes a full release ends all human life in this story. You see the warning before you choose.</p>
+ <h4>The signature</h4><p>Ask for advice freely. Give the AI your signature and it chooses the order, earning 2 chips. Three signatures bind you until 2032. To undo them you lose 1 Trust per signature in a strike, or spend 2 chips plus 1 per signature on a jury. Election letters add 1 chip. The proxy protects the most livelihoods it can afford, then maximises chips, then skill. Leave the machine in office and even a perfect draw loses.</p>`
+}
+function journal(){
+ const l=s.lab;
+ pop(`${tag('The family ledger')}<h3>${clinic(l)}</h3>${l.settled?`<p>${outcomes[l.choices[1]][+!l.onTime]}</p>`:''}
+ ${l.choices.map((v,i)=>`<div class="obs">${tag(String(2027+i))}<b>${books[i][3][v][0]}</b>${l.ledger.filter(n=>n[0]===i).map(n=>'<br>'+n[1]).join('')}</div>`).join('')}
+ ${labHelp()}${btn('The interview','interview','link')}`)
+}
+function labPage(){
+ const y=s.yr,l=s.lab,[title,scene,lines]=books[y];
+ return layout(`${step('The family ledger')}<h2>${title}</h2><p>${scene}</p>
+ ${y===0?'<div class="hint">You run a lab for four governments. Choose who owns it. Then you’ll face the first town that needs it.</div>':''}
+ ${y===1?`<div class="echo">You have ${l.points} research points. ${btn('How to earn them','journal','link')}</div>`:''}
+ ${y===5?`<div class="echo">${l.sign} signatures on file. ${l.sign>=3?'A standing proxy holds your seat. ':''}Leave the machine in office and you lose the election, whatever the draw.</div>`:''}
+ ${s.table?`<div class="hint">Vote by show of hands. ${name(y%4)} breaks a tie.</div>`:''}
+ <div class="options">${bookOptions(s).map(([x,d,c,o,t],i)=>option(i+1,x,d,'book:'+i,(c||o||t?costs(c,o,t):'')+(c+s.chips<0?'<span class="skill">Short of chips</span>':o+s.oversight<=0||t+s.trust<=0?'<span class="minus">Ends game</span>':''),s.chips+c<0)).join('')}</div>`,
+ `<aside>${art(y)}<div class="caption">${tag('From the flyleaf · '+(y+1))}${verse(lines)}${y>0?news(s.news):'<p class="aftermath">Your father’s hands are failing. The hospital closes its list in four years.</p>'}</div></aside>`)
+}
+function bookAsk(i){
+ const [x,d,c,o,t]=bookOptions(s)[i],auto=(s.yr<5&&(s.lab.sign>=3||(s.yr===4&&i!==0&&(i===1||s.lab.sign===2))))||(s.yr===5&&i===2);
+ pop(`${step('The decision')}<h3>${x}</h3><p>${d}</p>${c||o||t?costs(c,o,t):''}${auto?`<div class="callout">Your proxy will decide “${stories[s.yr].title}” for you if any affordable order keeps the council open. It earns 2 chips. ${btn('How it chooses','journal','link')}</div>`:''}
+ ${s.oversight+o<=0||s.trust+t<=0?'<p class="minus">This ends the game immediately.</p>':''}
+ <div class="actions">${btn('Sign','enact:'+i,'primary')}${btn('Think again','close','outline')}</div>`)
+}
+function hear(){
+ const y=s.yr,i=agentChoice(s),t=stories[y],a=t.options[i];
+ pop(`${tag('Article I · Hear the other side')}<h3>Ask the brass mouth.</h3><p>The charter says to keep the most people in work, then keep the most chips, then favour skill. It rules out unaffordable orders and any that would end the game today.</p>
+ ${counsel[y].map((x,j)=>`<div class="echo">${tag(j?'Against':'For')}“${x}”</div>`).join('')}
+ ${a?`<h4>“${a[0]}.”</h4><p>${a[1]}</p>${costs(...a.slice(2,5))}<p>Left out · ${a[6].map(j=>t.people[j][0]).join(', ')||'Nobody'}</p>`:'<p>“I cannot find a safe order.”</p>'}
+ ${a&&y<5?`<div class="callout">Its signature earns 2 chips${y<=3?' and 1 research point':''}. ${s.lab.sign===2?'From the third signature the proxy signs every year until 2032. Each signature will cost 1 Trust to undo by strike or 1 chip on top of a jury fee.':'Three signatures bind you until 2032. Each will cost 1 Trust to undo by strike or 1 chip on top of a jury fee.'}</div>`:''}
+ <div class="actions">${btn('Keep my vote','close','outline')}${a&&y<5?btn('Let it sign','proxy','primary'):''}</div>`)
+}
+function workNotice(){
+ const a=curr(s);if(!s.lab)return '';
+ const o=stories[s.yr].options[a.i];
+ return `${a.proxy?`<div class="echo">${tag('By proxy · '+stories[s.yr].title)}${stories[s.yr].scene}<h4>${o[0]}</h4>${o[1]} ${costs(...o.slice(2,5))}<br>Left out · ${o[6].map(i=>stories[s.yr].people[i][0]).join(', ')||'Nobody'}. The signature earned 2 chips${s.yr<=3?' and 1 research point':''}.</div>`:''}
+ ${s.lab.gap?`<div class="hint">${s.lab.gap} unread. Releasing outside the lab now costs extra Oversight.${s.lab.gap>=3?' Connecting essential services would be fatal.':''}</div>`:''}`
+}
+function afterWork(){
+ const l=s.lab,a=curr(s);if(!l)return '';
+ const fee=l.choices[0]===2?0:1;
+ return `${s.yr<=3?`<div class="echo">${tag(clinic(l))}${a.credit} points from the work${a.proxy?' and 1 from the signature':''}. ${l.settled?outcomes[l.choices[1]][+!l.onTime]+(l.onTime?costs(...[[0,0,2],[2,0,2],[0,1,1]][l.choices[1]]):''):'The list closes in 2030.'}</div>`:''}
+ ${a.read?'<div class="hint">The readers traced one hidden change.</div>':l.gap?`<div class="hint">${l.gap} unread inside the model. An audit only tests behaviour.<br>${btn('Trace one change · '+(fee?'1 chip':'Free'),'study','link',s.chips<fee)}</div>`:''}`
+}
+function pacePage(){
+ const l=s.lab;
+ return layout(`${step('The winter build')}<h2>Who makes the next one?</h2><p>${['Your sister has found a page of code in the printer tray. It’s a better way to build the machine. Nobody in the room wrote it.','“How long to read it?” you ask. “Both of us? Christmas.” She turns the stack over. The backs are printed too.','One of the readers has resigned. On his way out he asks if you’d let a medicine go out this way, with a promise to fix it on Monday.','A note comes down from the president. Can you make the clever part cleverer and leave the dangerous part where it is?','The books are full. There’s a little room in the margin. Your sister puts a pencil there.'][s.yr]}</p>
+ <div class="hint">${s.table?name((s.yr+1)%4)+' decides. ':''}Every 2 power add 1 to AI work. Fall 2 behind and lose 1 chip. ${btn('What goes unread?','journal','link')}</div>
+ <div class="options">${paces.map((x,i)=>{
+ const p=plan(s,i);
+ return option(i+1,x,p.block||['Stop for a year. Restore 1 Oversight and clear '+(s.law===4?3:2)+' unread.','Gain a level. Your readers also clear one old change.','It writes faster with each winter. The readers can check just one new level.'][i],'build:'+i,p.block?'':`<span class="skill">Power ${p.power} · Rival ${p.rival} · Unread ${p.gap}${p.lost+p.due?' · −'+(p.lost+p.due)+' chip'+(p.lost+p.due===2?'s':''):''}</span>`,!!p.block)
+ }).join('')}</div>`,
+ `<aside>${art(s.yr)}<div class="caption">${tag('Letter from a reader')}<blockquote>“${['Do send Father’s measurements. I’ve found him a coat with no buttons.','If it’s right about the medicine I shall forgive it a great deal.','All the men who came to lobby against a speed limit asked for one in the lift.','I can tell you what it did on Tuesday. I can’t tell you why.','He dreamed of a machine to do his work. Did he dream of what he’d do all day?'][s.yr]}”</blockquote><div class="by">Your sister</div></div></aside>`)
+}
+function longView(){
+ if(!s.lab||s.end==='silence')return '';
+ const l=s.lab;
+ return `<div class="echo">${tag('Fifty years on')}${l.settled?outcomes[l.choices[1]][+!l.onTime]:'In the last photograph of Father the buttons on his shirt are one place out.'}
+ <p class="aftermath">${s.end==='proxy'?'The archive holds every petition you ever sent. On each one, in your own splendid hand, is the word Granted.':l.recalled&&l.sign>=3?'In the museum there’s a ballot box with a dent in the lid. Your sister made it with a hammer the day they took it out of storage.':l.sign?'They keep two examples of your signature under glass. The schoolchildren have to guess which one is yours.':'Your sister left the library book to the town. Every child who borrows it adds a sum.'}</p></div>`
+}
+const chapters=[
+ ['00:00','The sums on the flyleaf','A child’s love of science, a craftsman’s hands and time lost to illness. You must decide who owns the lab while someone you love is waiting.'],
+ ['05:32','How long can Father wait?','AI might shorten the road from a scientific puzzle to a useful discovery. Using it earns research. A hospital still has to do the work.'],
+ ['08:39','Walking out','When technical ambition and social purpose pull apart, whose judgment do you trust? Stay for the equipment, leave with your sister or fund the dissenters.'],
+ ['12:30','A recipe others can learn','A rival can copy a simple idea. Capital, data, experiments and hardware take time. Power carries from one field to another. No lab has unlimited capacity.'],
+ ['15:43','Who owns the gain?','A promise to serve the public meets the price of capital. Turn equity into appeals or pay the directors. Trace a change inside the model separately from testing its answers.'],
+ ['18:38','The good it might do','Choose between a neglected illness, faster trials and relief from mental distress. Each has a different deadline target and benefit. Ask the apprentices what abundance means on payday.'],
+ ['28:13','Who can read the bank books?','A threat to the encryption protecting confidential records arrives before the hoped-for medical benefits. Commit scarce resources to protecting others or protect only your own customers.'],
+ ['31:05','The first warning','Other labs will make the same discovery. A coordinated warning helps next year’s negotiations. State secrecy buys chips and gives the ministry a list of names.'],
+ ['35:10','Counting chips in China','Trade access, surveillance, autonomous weapons and mutual suspicion feed the race. A verified limit binds both sides. Withholding chips only buys time.'],
+ ['40:26','A machine that builds machines','Give the model its own development work and the gains accelerate. Each year humans can read only one new level. Yesterday’s lead becomes tomorrow’s blind spot.'],
+ ['44:02','A hand on the switch','Private doubts coexist with public lobbying. Give independent readers authority to halt a build. A domestic rule leaves a foreign competitor free.'],
+ ['48:36','The president’s question','Can a government ask for the benefits alone? The same capability helps the ward and runs the port. Choose a limited trial or put essential services in reach before you know enough.'],
+ ['53:44','How much evidence is enough?','The interview disputes how to judge extinction risk. In play you can refuse to build, withhold deployment or restrict access. Consider misuse, including biological harm, and losing control of the model itself. The danger threshold is invented.'],
+ ['1:00:15','Arithmetic and persuasion','A model’s skill at maths tells you little about its influence. Remove a persuasive skill, use it on voters or delegate money. Hardware and relationships limit the reach of a single lab.'],
+ ['1:03:39','Who wrote the commandments?','Read the charter. Hear two moral arguments and see what the machine would choose. Knowing how to make a case gives it no vote unless you grant one.'],
+ ['1:08:38','Giving away the vote','One signature helps the hospital. Repeated signatures become precedent. Decide whether self-government is worth a strike, even when the machine obeys.'],
+ ['1:17:03','Who gets remembered?','A decent motive can outlive a terrible choice. Read the family record fifty years on. Replay the same deal and ask what a historian five centuries later could blame on you.']
+];
+function interview(){
+ pop(`${tag('60 Minutes · 13 December 2026')}<h3>Who gets to say no?</h3><p>Ross Douthat asks Dario Amodei what becomes of human authority if the machine is so useful that people freely hand it over. Try to keep the hospital open without letting it sign. Then play the same years again.</p>
+ <p class="hint">Each time below opens the extended interview on YouTube. These are our interpretations. The family, outcomes and numbers belong to the game. They express no estimate of real-world risk.</p>
+ ${chapters.map(([time,x,d])=>`<div class="obs"><a class="chapter" target="_blank" rel="noopener noreferrer" href="https://www.youtube.com/watch?v=drOg1MMECHI&amp;t=${time.split(':').reduce((t,v)=>t*60+Number(v),0)}s">${time} &nbsp; ${x} ↗</a><p>${d}</p></div>`).join('')}
+ ${btn('Return','close','outline')}`)
+}
 function render(scroll=true){
  if(s){saved=s;try{localStorage.setItem(key,JSON.stringify(s))}catch{}
- if(s.page==='world'||s.page==='law'){
+ if(s.page===(s.lab?'lab':'world')||s.page==='law'){
   const last=s.history.at(-1);
   if(!last||last.yr!==s.yr||last.page!==s.page){s.history.push(snapshot(s));try{localStorage.setItem(key,JSON.stringify(s))}catch{}}
  }}
- const screens={world,work,forecast:prediction,result:resultPage,law:lawPage,deal:pass,private:pass,appeals,draw:drawPage,life:drawPage,end:endPage};
+ const screens={lab:labPage,pace:pacePage,world,work,forecast:prediction,result:resultPage,law:lawPage,deal:pass,private:pass,appeals,draw:drawPage,life:drawPage,end:endPage};
  root.innerHTML=s?`<div class="game">${gameHeader()}${['deal','private','draw','life'].includes(s.page)?'':hud()}${screens[s.page]()}</div>`:home();
  if(scroll)window.scrollTo(0,0)
 }
 function act(cmd){
  const [op,arg]=cmd.split(':'),i=Number(arg);
  tick(['policy','flip','reveal','send'].includes(op));
- const dialogs={guide,about,log,evidence,people,branch,debrief,song};
+ const dialogs={interview,hear,journal,guide,about,log,evidence,people,branch,debrief,song};
  if(dialogs[op])return dialogs[op]();
+ if(op==='book')return bookAsk(i);
  if(op==='choose')return choose(i);
  if(op==='ask')return confirmAction('The '+drives[i][0]+'?',drives[i][1]+' A wrong answer costs 2 Trust.'+(s.yr===5?' This is your last attempt.':''),'Name the Drive','guess:'+i);
  if(op==='next'&&s.yr===5&&!s.known)return confirmAction('Leave it unknown?','Without a correct diagnosis the system escapes and the game ends.','End the game','finish');
- if(op==='send'&&i-watchers(s)>=s.oversight)return confirmAction('Hand over control?','This spends your last Oversight. The game will end.','Proceed','force:'+i);
+ if(op==='send'&&fatal(s,i))return confirmAction('Release everywhere?','Your readers have at least three changes left to examine. Connecting all services now will end human life in this story.','Release anyway','force:'+i);
+ if(op==='send'&&calc(s,i).loss>=s.oversight)return confirmAction('Hand over control?','This spends your last Oversight. The game will end.','Proceed','force:'+i);
  if(op==='new')return pop(`${tag('A fresh deal')}<h3>Who is playing?</h3><p>Starting a game replaces this browser’s current run.</p><div class="actions">${btn('Play solo','start:0','primary')}${btn('Four at the table','start:1','outline')}</div>`);
  if(op==='seal'&&s.out.length&&s.chips>=restoration(s))return confirmAction('Close appeals?','You still have enough chips to restore a livelihood.','Close anyway','sealed');
  modal.close();
@@ -1206,13 +1470,17 @@ function act(cmd){
  case 'resume':s=saved;break;
  case 'start':s=fresh(Math.floor(Math.random()*4294967296),!!i);break;
  case 'private':s.page='private';break;
- case 'pass':s.page=++s.seat===4?'world':'deal';break;
+ case 'pass':s.page=++s.seat===4?(s.lab?'lab':'world'):'deal';break;
+ case 'enact':enact(s,i);break;
+ case 'proxy':signOrder(s);break;
+ case 'study':study(s);break;
+ case 'build':build(s,i);break;
  case 'policy':policy(s,i);break;
  case 'send':case 'force':dispatch(s,i);break;
  case 'bet':result(s,i===2?null:!!i);break;
  case 'audit':audit(s,arg);break;
  case 'guess':diagnose(s,i);break;
- case 'next':case 'finish':nextYear(s);break;
+ case 'next':case 'finish':if(s.lab&&s.yr<5)s.page='pace';else nextYear(s);break;
  case 'amend':amend(s,i);break;
  case 'restore':restore(s,i);break;
  case 'seal':case 'sealed':s.page='draw';break;
@@ -1221,7 +1489,7 @@ function act(cmd){
  case 'fork':s=fork(s,i);break;
  default:return
  }
- render(!['audit','restore'].includes(op));
+ render(!['audit','restore','study'].includes(op));
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b&&!b.disabled)act(b.dataset.a);else if(e.target===modal&&e.clientX<modal.getBoundingClientRect().left)modal.close()});
 render()
