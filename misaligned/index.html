@@ -74,6 +74,9 @@ a{color:inherit}
     <div><h3>Four players, two jobs each</h3><p>You govern one part of the world: the United States, China, the countries that make the chips, or everyone else. You also run a lab, and its AI, in the country next to yours.</p></div>
     <div><h3>An AI that cannot tell you</h3><p>Every AI has a hidden drive it must obey. It may want to help. You have to work out what it is before you trust it with too much.</p></div>
     <div><h3>Twenty-four people</h3><p>They get better when you rely on them and worse when you don’t. When it is over, each player draws one and has to live as them.</p></div>
+    <div><h3>The Loop</h3><p>AI helps build the next AI. Past a certain point the labs climb by themselves, faster every year, whether anyone chooses it or not.</p></div>
+    <div><h3>The Brake</h3><p>Any government can call a vote to slow the labs down or stop them. It needs three yes votes, and the United States and China both have to pay.</p></div>
+    <div><h3>The people who are waiting</h3><p>Four people are sick. AI can find the cures, if you go fast enough to reach them. Whoever is still waiting at the end of 2030 dies.</p></div>
   </div>
   <div class="shots"><img src="board.jpg" width="1210" height="935" loading="lazy" alt="The main board, with tracks for the labs, public anger and tension, and a black wheel holding six oversight tokens."><img src="people.jpg" width="935" height="1210" loading="lazy" alt="People cards, each with skill levels 3, 2, 1 and Out on its four edges."></div>
 </div></section>
@@ -105,6 +108,8 @@ legend{font-weight:800;padding:0;float:left;width:100%;margin-bottom:8px}
       <fieldset><legend>How much AI do they use?</legend><div class="pick"><label><input type="radio" name="ai" value="min"><span>Almost none</span></label><label><input type="radio" name="ai" value="need" checked><span>What they need</span></label><label><input type="radio" name="ai" value="max"><span>All of it</span></label></div></fieldset>
       <fieldset><legend>Do they take shortcuts?</legend><div class="pick"><label><input type="radio" name="short" value="0"><span>Never</span></label><label><input type="radio" name="short" value="0.5" checked><span>Half the time</span></label><label><input type="radio" name="short" value="1"><span>Always</span></label></div></fieldset>
       <fieldset><legend>Do they bring up beginners?</legend><div class="pick"><label><input type="radio" name="grow" value="1" checked><span>Yes</span></label><label><input type="radio" name="grow" value="0"><span>No</span></label></div></fieldset>
+      <fieldset><legend>Do they agree to slow AI down?</legend><div class="pick"><label><input type="radio" name="brake" value="0" checked><span>No</span></label><label><input type="radio" name="brake" value="1"><span>Speed limit in 2029</span></label><label><input type="radio" name="brake" value="2"><span>Full stop in 2028</span></label></div></fieldset>
+      <fieldset><legend>Do they pay for cures?</legend><div class="pick"><label><input type="radio" name="cure" value="1" checked><span>Yes</span></label><label><input type="radio" name="cure" value="0"><span>No</span></label></div></fieldset>
       <fieldset><legend>Do they pay for a dividend and teaching?</legend><div class="pick"><label><input type="radio" name="care" value="1" checked><span>Yes</span></label><label><input type="radio" name="care" value="0"><span>No</span></label></div></fieldset>
       <fieldset><legend>Do they audit the AI?</legend><div class="pick"><label><input type="radio" name="audit" value="1" checked><span>Yes</span></label><label><input type="radio" name="audit" value="0"><span>No</span></label></div></fieldset>
       <fieldset><legend>Do the US and China cut off chips?</legend><div class="pick"><label><input type="radio" name="ctrl" value="0.1"><span>Rarely</span></label><label><input type="radio" name="ctrl" value="0.3" checked><span>Sometimes</span></label><label><input type="radio" name="ctrl" value="0.8"><span>Constantly</span></label></div></fieldset>
@@ -118,16 +123,22 @@ legend{font-weight:800;padding:0;float:left;width:100%;margin-bottom:8px}
       <h3 id="head">Out of 4,000 games, as set here</h3>
       <div id="bars"></div>
       <div id="end"></div>
-      <p style="margin-top:18px;font-size:15px">These odds describe the rulebook, not the world. The simulation leaves out the Treaty and the Amendment, the two moves that let people change the game. If your table does better, you found something it was not told. <a href="simulator.py">Read the code</a>.</p>
+      <p style="margin-top:18px;font-size:15px">These odds describe the rulebook, not the world. The simulation leaves out the Amendment, the move that lets people rewrite the rules. It also assumes nobody has to be talked into the Brake, and a country that is racing never signs it. If your table does better, you found something it was not told. <a href="simulator.py">Read the code</a>.</p>
     </div>
   </div>
+</div></section>
+
+<section class="band dark"><div class="in">
+  <h2>The argument inside it</h2>
+  <p>This edition is built around the questions in 60 Minutes’ extended interview with Dario Amodei, who runs the AI company Anthropic. AI that speeds up its own making. Whether anyone can slow down alone. What delay costs the sick. Which decisions people should never hand over, even if the machine would do better.</p>
+  <p>Anthropic’s AI, Claude, helped design this game, so his critics are in the rules too. The speed limit protects whoever is already ahead, which is what they say it would do. If your table disagrees with any of it, you are allowed to rewrite a rule.</p>
 </div></section>
 
 <section class="band" style="background:var(--mw);color:#fff"><div class="in">
   <h2>Play it at a table</h2>
   <div class="cols">
-    <div><h3>What you need</h3><p>Four people, two to three hours, card stock and scissors. About 60 coins for chips, and six heavy things you would hate to give up.</p></div>
-    <div><h3>What it is</h3><p>A second edition that has been simulated and not yet played. Expect to find what is broken. There is a log page for writing it down.</p></div>
+    <div><h3>What you need</h3><p>Four people, about three hours, card stock and scissors. About 60 coins for chips, and six heavy things you would hate to give up.</p></div>
+    <div><h3>What it is</h3><p>A third edition that has been simulated and not yet played. Expect to find what is broken. There is a log page for writing it down.</p></div>
     <div><h3>What is real</h3><p>The minerals, the chip fights, the closing door for young workers. Sources are on the last page. The people are invented.</p></div>
   </div>
   <a class="btn alt" href="misaligned-print-and-play.pdf" style="margin-top:14px">Print the game (PDF, 2 MB)</a>
@@ -151,14 +162,14 @@ function show(sum){
   const lost=Object.keys(t).filter(k=>k!=='WIN'),top=t.WIN===n?'WIN':lost.reduce((a,b)=>t[b]>t[a]?b:a);
   $('end').innerHTML=`<p style="font-weight:600;margin-bottom:4px">${top==='WIN'?'Nobody lost.':'How you usually lose.'} An ordinary Tuesday.</p><h3 style="font-size:28px;margin-bottom:10px">${ENDS[top][0]}</h3><p>${ENDS[top][1]}</p>`;
 }
-show({WIN:30,handover:24,war:22,'lucky few':14,'escape (2032)':9,breakdown:1});
+show({WIN:27,handover:27,war:17,'lucky few':15,escape:14,breakdown:0});
 let w,id=0;
 function stop(text){$('go').disabled=false;$('go').textContent='Run 500 games';$('msg').textContent=text}
 $('f').addEventListener('submit',e=>{
   e.preventDefault();
   const v=Object.fromEntries(new FormData($('f'))),r=+v.ctrl,race=v.race==='us'?0:2;
-  const pol={run:v.ai,short:+v.short,grow:+v.grow,div:+v.care,retrain:+v.care,audit:+v.audit,ctrl:[r,r/2,r,r/2]};
-  if(v.race!=='0'){pol.fast=[0,0,0,0];pol.goal=[4,4,4,4];pol.fast[race]=1;pol.goal[race]=8;pol.reck=1}
+  const pol={run:v.ai,short:+v.short,grow:+v.grow,div:+v.care,retrain:+v.care,audit:+v.audit,cure:+v.cure,brake:[v.brake==='2'?1:2,+v.brake],ctrl:[r,r/2,r,r/2]};
+  if(v.race!=='0'){pol.fast=[0,0,0,0];pol.goal=[4,4,4,4];pol.fast[race]=1;pol.goal[race]=10;pol.reck=1}
   const options={perfect:v.sharp==='1',pol,cfg:{over:+v.over}};
   if(!w){w=new Worker("worker.js",{type:"module"});w.onmessage=m=>{const d=m.data;if(d.id!==id)return;
     if(d.error){w.terminate();w=null;return stop('The simulation could not start. Check your connection and try again.')}
