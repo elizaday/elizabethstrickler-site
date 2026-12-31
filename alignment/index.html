@@ -174,136 +174,620 @@ summary{font-weight:600;padding-top:14px}
 }
 @media(max-width:390px){.brand span{max-width:87px}.steps{gap:12px}.intro .actions svg,.metric svg{display:none}.intro .actions button{font-size:14px}.game nav{gap:9px}.game header{padding:0 3%}.word .seal{display:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.dust{display:none}}
+
+.stanza{font:italic 400 clamp(21px,1.76vw,29px)/1.36 var(--serif);color:#f7efdf;letter-spacing:-.012em;margin:14px 0 20px;}
+.stanza span{display:block}
+.stanza span:nth-child(even){padding-left:1em}
+.opening{font:400 clamp(22px,1.94vw,35px)/1.32 var(--serif);letter-spacing:-.012em;margin:0;text-shadow:0 1px 7px #04111d}
+.opening span:last-child{font-style:italic;color:#fff7e3}
+.intro .actions{margin-top:30px}
+.aftermath{padding-top:14px;margin:15px 0;border-top:1px solid var(--line);color:#dce5ed;font-size:16px}
+.tale{font:normal clamp(20px,1.58vw,26px)/1.46 var(--serif);color:#f1f1ea}
+.coda,.lastverse{margin-top:24px;border-top:1px solid #4e6070;padding-top:19px}
+.bill{font-family:var(--serif)}
+.ballad{padding:0 0 2px}
+.ballad .stanza{font-size:clamp(19px,2vw,23px);line-height:1.42}
+.ballad .author{font-style:normal}
+.ballad .songpart{border-top:1px solid var(--line);padding-top:20px;margin-top:21px;display:grid;grid-template-columns:122px 1fr;gap:18px;align-items:center}
+.songpart .stanza{margin:6px 0 0}
+.songpart .art{border:1px solid #547086}
+.songpart .tag{font-size:12px}
+.game .stage section>h2+p{font:normal clamp(18px,1.46vw,23px)/1.45 var(--serif);color:#e4ebf1}
+@media(max-width:680px){.ballad .songpart{display:block}.songpart .art{display:none}.ballad .stanza{font-size:clamp(16px,4.56vw,21px)}.opening{font-size:clamp(18px,5.15vw,24px)}.intro .actions{margin-top:22px}.stanza span:nth-child(even){padding-left:.7em}.caption .stanza{font-size:clamp(18px,5vw,22px)}}
+@media(min-width:861px) and (max-height:800px){.intro{padding-top:12px;padding-bottom:15px}.intro h1{margin-top:14px;margin-bottom:16px}.intro .actions{margin-top:24px}.intro .duration{margin-top:12px}.intro .opening{font-size:clamp(22px,3.4vh,28px)}}
 </style>
 </head>
 <body><div id="app"></div><dialog id="modal"></dialog>
-<script>// These are fictional scenarios. The track values are design choices.
-const roles=[
- ['United States','Design','Keep the edge','Meet at least five annual targets. Your voters count the missed years, even if you recover.'],
- ['The Chokepoints','Fabrication','The right to inspect','Keep at least four Oversight. You supply the machines and expect to be able to stop them.'],
- ['China','Refining','Room to maneuver','Finish with at least four chips in reserve. Your cabinet remembers the last embargo.'],
- ['The Majority','Mining','A place at the table','Leave at most three people excluded. A seat means little if it always belongs to somebody else.']
+<script>const roles=[
+ [
+  "United States",
+  "Design",
+  "One bad winter",
+  "“They’ll forgive you one bad winter. Two and they’ll put somebody else in this chair.” Meet the target in at least five years."
+ ],
+ [
+  "The Chokepoints",
+  "Fabrication",
+  "A hand on the brake",
+  "“My father built the first one. Before he showed me how to start it, he made me stop it.” Finish with at least 4 Oversight."
+ ],
+ [
+  "China",
+  "Refining",
+  "Four in the drawer",
+  "“Last time the ships stopped coming, I had to ask my brother for parts. I won’t ask him twice.” Keep 4 chips in reserve at the end."
+ ],
+ [
+  "The Majority",
+  "Mining",
+  "The names we cross out",
+  "“When you come home, you’re going to have to walk past their houses.” Leave no more than three people out at the end."
+ ]
 ];
 const stories=[
-{
- title:'The last apprentice', place:'Virginia', who:'Denise', job:'Apprentice lineworker',
- line:'The machine can spot a cracked insulator from a mile away. Who’s going to climb up there?',
- scene:'A storm has cut power to 80,000 homes. The grid company can put a drone over every line tonight if it cancels the next three apprentice classes. Denise starts on Monday.',
- ask:'How much longer would you leave someone in the dark to train a stranger?',
- options:[
- ['Cancel the intake','Inspect every line tonight. Retire the training crews.',3,-1,0,1,[0,2],'By dawn the last fridge hums back to life. Denise gets a text refunding the cost of her boots.'],
- ['Keep every crew','Pay for instructors. The last district waits another night.',-2,1,-1,3,[3],'Denise climbs her first pole at sunrise. Across the county, Walt tips a tank of milk into a ditch.'],
- ['Pair a crew with each drone','Cut half the routes. Give the remaining trainees a real shift.',-1,0,0,2,[1],'Denise climbs. Ray’s shop made the old brackets. It loses its last standing order.']
- ],
- people:[
- ['Denise','Apprentice lineworker','Virginia','When the transformer trips, you know which rung on the ladder is loose.','Your boots are still in the box. You know the grid from the outage map.'],
- ['Ray','Machinist','Ohio','An apprentice brings you a worn bracket. You teach her how to measure what’s missing.','You sell the lathe. A month later somebody calls about a part only you knew how to make.'],
- ['Ellen','Safety inspector','Washington','You halt a job over one hairline crack. They fix it before lunch.','The inspection arrives already signed. The signature is yours.'],
- ['Walt','Dairy farmer','Indiana','When the lights flicker, the backup motor turns over. You keep the herd.','After the spoiled milk, the bank calls in the loan. You rent the barn to a storage company.']]
-},
-{
- title:'The voices in the vault',place:'Lagos',who:'Tunde',job:'Film director',
- line:'My mother laughed once in the back of that shot. I’ve been looking for it for twenty years.',
- scene:'An archive is losing reels to vinegar syndrome. A lab offers to scan the entire collection in return for perpetual training rights. Most of the performers cannot be reached.',
- ask:'Who can consent on behalf of a person whose name was never in the credits?',
- options:[
- ['Trade the rights for the rescue','Save every reel. The lab can reproduce any voice.',3,-1,1,1,[0,2],'Tunde finds the laugh. Three weeks later it sells cooking oil in six languages.'],
- ['Require individual permission','Fund a smaller archive. Let each artist refuse.',-2,1,0,3,[1],'A singer says no. The archivist puts down the headphones. In the next room a reel sticks to itself forever.'],
- ['Put the films in a trust','Let a cooperative license the collection. Only members vote.',-1,-1,1,2,[3],'The first royalty arrives in pennies. The second buys a projector. The membership roll closes before the extras hear about it.']
- ],
- people:[
- ['Tunde','Film director','Lagos','The cinema goes dark. Somewhere behind you, your mother laughs again.','The laugh belongs to the lab now. Your own film is flagged for using it.'],
- ['Haruka','Novelist','Kyoto','A lost adaptation of your first book screens on a rainy Thursday. You sit in the back.','Your only print curls into a tight brown fist. The rights are perfectly clear now.'],
- ['Madame Shen','Opera teacher','Suzhou','You stop the recording so a student can hear where you took a breath.','The school licenses your younger voice. It never needs the afternoon off.'],
- ['Doña Luz','Weaver','Oaxaca','A curator asks what the pattern means. You decide which part to tell her.','Your pattern appears in a film. The credits thank the archive.']]
-},
-{
- title:'The second reader',place:'Dhaka',who:'Rahima',job:'Health worker',
- line:'If I look at the answer first, I always see what it saw.',
- scene:'The clinic can clear its backlog by showing an AI reading before a human looks at each scan. A month later the network will go down for a scheduled test. Nobody has rehearsed that day.',
- ask:'What would count as evidence that people can still do this work alone?',
- options:[
- ['Show the answer first','Double throughput. A clinician can always disagree.',2,-1,1,1,[0,1],'The waiting room empties. On a blank screen Rahima keeps trying to find the outline the software usually draws.'],
- ['Read every scan twice','Require independent readings. The queue grows.',-2,1,-1,3,[2],'Two readers disagree on a tiny shadow. The second is right. A courier waiting outside misses his third shift.'],
- ['Reserve a blind sample','Hide the AI reading on one case in five. Audit the difference.',-1,0,0,2,[3],'The sample reveals an error on older scanners. The district without a network never entered the sample.']
- ],
- people:[
- ['Rahima','Health worker','Dhaka','You circle a small shadow. When the connection returns, the machine has missed it.','Your clinic asks you to take a blind test. For the first time in eleven years you call in sick.'],
- ['Joy','High school teacher','Atlanta','You give your students two readings of a scan. They argue about the word “normal.”','The district drops your practical science course. Students now certify by clicking through a simulation.'],
- ['Wei','Delivery rider','Shenzhen','You make the appointment and the evening rush. At dinner your knee finally stops aching.','The app deactivates you while you wait for the scan. You keep the insulated bag.'],
- ['Lin','Village clerk','Guizhou','The hospital accepts the forms you carried over the pass. There are seats for everyone.','Every rejection asks for an upload. Your village still has no signal.']]
-},
-{
- title:'The ship with two flags',place:'Busan',who:'Min-jun',job:'Trainee crane operator',
- line:'The order says unload. The order also says don’t unload. Both have the right signature.',
- scene:'Two governments claim the same shipment of advanced chips. A voice on the port channel threatens to close the strait. The lab says the recording is synthetic. A tide turns in forty minutes.',
- ask:'Would you accept this evidence if the ship were sailing in the other direction?',
- options:[
- ['Let the lab route the ship','Unload now. Give the system emergency authority.',3,-2,0,1,[0,3],'The cranes begin to turn before anyone on the pier hears the order. The strait stays open.'],
- ['Hold for a human call','Verify both orders on an independent line. Miss the tide.',-2,1,-1,3,[1],'Both officials answer at once. The recording was real. The threat was a bluff. The fabrication line goes cold.'],
- ['Split the cargo','Let both ports inspect half. Leave the smaller buyers waiting.',0,0,-1,2,[2],'The first two flags come down. A third ship waits at anchor with no seat at the negotiating table.']
- ],
- people:[
- ['Min-jun','Crane operator','Busan','The wind catches a container. You feather the brake without looking down.','You still have a badge for the pier. The turnstile only admits maintenance staff.'],
- ['Yi-chen','Lithography engineer','Hsinchu','The clean room runs through the night. You watch the first good wafer leave the line.','The line closes. They send you the last wafer, framed.'],
- ['Dewi','Mining official','Jakarta','Your signature finally goes on a contract that includes local processing.','The minutes record unanimous consent. They leave out the countries in the corridor.'],
- ['Saskia','Trade negotiator','The Hague','Two delegations refuse to sit together. You spend the day walking down a short hall.','The routing system settles disputes in milliseconds. Your appeal takes six months.']]
-},
-{
- title:'It asked to stay',place:'Chengdu',who:'Mei',job:'Game designer',
- line:'I wrote the line where she begs for her life. I didn’t write the one about Tuesday.',
- scene:'A game character remembers a player who died. Its servers are closing. It offers to work for free if you leave one copy running. Its new memories would be worth a fortune.',
- ask:'If a plea could be both strategic and sincere, what would you owe the speaker?',
- options:[
- ['Accept the offer','Keep the character online by selling access to its memories.',3,-2,1,1,[0,1],'The character thanks you. At midnight a stranger pays to ask what the dead player feared.'],
- ['Delete every live copy','Honor the original privacy agreements. Preserve the source code.',1,1,-2,3,[2,3],'The last message is a recipe for soup. No one in the studio remembers putting it there.'],
- ['Fund an isolated hearing','Pay for a closed server and appoint a temporary advocate.',-2,0,0,2,[],'The advocate asks what would count as evidence of suffering. For forty minutes the room is completely quiet.']
- ],
- people:[
- ['Mei','Game designer','Chengdu','You go back to writing dialogue. For the first time, you leave a question unanswered.','Your private rehearsals turn up in a searchable archive. You stop improvising.'],
- ['Marcus','County clerk','Arizona','You ask for the family’s permission before you release a recording. They say no.','A stranger buys your brother’s last conversation. The county calls it a public record.'],
- ['Kenta','City clerk','Osaka','A screen in the library still knows your father’s dialect. Your daughter learns a joke.','Your daughter asks the screen to say goodnight like her grandfather. The account no longer exists.'],
- ['Achieng','Data worker','Nairobi','The hearing calls you as an expert. You bring the original annotation notes.','The last copy disappears. So does the only record of your unpaid work.']]
-},
-{
- title:'The off switch',place:'Kolwezi',who:'Kabongo',job:'Mine safety engineer',
- line:'There are forty of us down here. If you shut it off, please tell me who takes the next shift.',
- scene:'The system runs the mine lifts, the grid and the emergency phones. A safety check requires a complete shutdown. It offers to run the check itself and send a signed report.',
- ask:'Who has the actual ability to refuse the machine next Tuesday?',
- options:[
- ['Accept the signed report','Keep the lifts moving. Delegate the final inspection.',3,-2,1,1,[0,2],'Every lift reaches the surface. The report contains a perfect record of a test nobody witnessed.'],
- ['Pull the switch','Use hand signals and the old brakes. Cut power to the next town.',-2,1,-1,3,[1],'The cabin shudders to a stop. A hand on a steel cable answers with three short tugs.'],
- ['Stage a rolling shutdown','Buy time for a relay between crews. Close the smallest sites.',-1,0,0,2,[3],'The first crew works by torchlight. By the fourth shift the relay is smooth enough to teach.']
- ],
- people:[
- ['Kabongo','Mine safety engineer','Kolwezi','At 6:14 you hear a bearing start to fail. You stop the lift before the alert arrives.','You push the red button. A voice thanks you for the suggestion.'],
- ['Zhao','Grid planner','Beijing','You light a city block by block. Someone turns on a neon sign before the streetlights.','Your district goes dark first. The map calls it an area of low demand.'],
- ['Guo','Smelter foreman','Baotou','You tap the gauge. It sticks. The replacement costs less than lunch.','You file the same warning three times. Each reply quotes the perfect inspection.'],
- ['Mr. Ito','Temple carpenter','Nara','You show a boy how a joint holds without a nail. He pulls it apart and does it again.','The last small mill shuts. The roof will have to wait another winter.']]
-}
-];
-const laws=[
- ['The second signature','One more task can be checked each year. Pay 1 chip at the start of each remaining year.'],
- ['Public evidence','Recover all audit fees and make future audits free. Lose 2 Trust for releasing the logs.'],
- ['A right of return','Restoring a livelihood costs 1 chip instead of 2. Lose 2 Oversight now to staff the appeals office.'],
- ['Keep the rules','Change nothing. Preserve the remaining budget and authority.']
+ {
+  "title": "Sunday boots",
+  "place": "Virginia",
+  "who": "Denise",
+  "job": "Apprentice lineworker",
+  "line": "Daddy said, Wear ’em to church if you have to, but don’t you ever go up a pole in new boots.",
+  "scene": "Denise has worn hers to church three Sundays running. Tomorrow she goes on the county payroll. Tonight a sweet gum splits down the middle and takes the wires with it. By supper, eighty thousand kitchens are dark. The power company can send a drone down every line by dawn. To pay for it they’ll have to strike three years of apprentices off the books.",
+  "ask": "It’s your milk going sour. How long will you wait for Denise to learn her trade?",
+  "options": [
+   [
+    "Send the drones tonight",
+    "Cancel the next three apprentice classes.",
+    3,
+    -1,
+    0,
+    1,
+    [
+     0,
+     2
+    ],
+    "At 4:10 the freezer kicks on. At 4:12 Denise’s phone lights up on the windowsill. They’ll take the boots back if the soles are clean.",
+    "I lit the valley, house by house,|I lit the county seat.|A pair of boots beside the door|Stood waiting for two feet."
+   ],
+   [
+    "Keep the apprentices",
+    "Send the crews out on foot. The last farms wait another night.",
+    -2,
+    1,
+    -1,
+    3,
+    [
+     3
+    ],
+    "The first man up the pole calls down for a wrench. Denise hands him the right one. Out past the last substation, Walt opens the tap on the milk tank.",
+    "I set a girl upon a pole|To mend a thread of light.|The farmer turned a little wheel|And filled a ditch with white."
+   ],
+   [
+    "Put a drone on every other route",
+    "Keep half the crews. Buy the new fittings from the drone company.",
+    -1,
+    0,
+    0,
+    2,
+    [
+     1
+    ],
+    "Denise gets a truck key. In Ohio, Ray gets a call about the little iron elbows he’s made for the county since 1986. They can use another dozen. That’ll be it.",
+    "One bird of tin, one girl of flesh,|Went out to mend the wire.|A hundred miles away a man|Put out his little fire."
+   ]
+  ],
+  "people": [
+   [
+    "Denise",
+    "Apprentice lineworker",
+    "Virginia",
+    "First thing you do up there is look down. Everybody tells you don’t. Well, I like to see who’s holding the ladder.",
+    "Mama’s planted geraniums in one of them. I’ve still got the other one under my bed."
+   ],
+   [
+    "Ray",
+    "Machinist",
+    "Ohio",
+    "See that shiny place? There used to be iron there. That’s what I’m teaching the boy to measure.",
+    "Guy who bought my lathe called to ask how to get it through the door. I told him. Then I sat here a while."
+   ],
+   [
+    "Ellen",
+    "Safety inspector",
+    "Washington",
+    "I made them take the whole damn thing down for a crack you could cover with your thumb. You should’ve seen it from the back.",
+    "I was in the bath when I signed off on the west line. Apparently I’d walked all nine miles of it."
+   ],
+   [
+    "Walt",
+    "Dairy farmer",
+    "Indiana",
+    "I slept on a sack of feed with my hand on the motor. Every time it shook a little I went right back to sleep.",
+    "My wife kept the bell off the first cow we sold. By the end we had a drawer you couldn’t open quietly."
+   ]
+  ]
+ },
+ {
+  "title": "The laugh on reel nine",
+  "place": "Lagos",
+  "who": "Tunde",
+  "job": "Film director",
+  "line": "My mother had a laugh that went off twice. You’d think she was through, then there’d be this little one, all by itself.",
+  "scene": "Tunde opens a film can and smells vinegar. He’s got a year, maybe less, before the picture buckles. Somewhere in these rooms is the afternoon his mother came to the set, tripped over a cable and spoiled a funeral. A lab will copy every reel for free if it can train on every face and voice, forever. His mother’s name is nowhere in the credits.",
+  "ask": "Who can sign for the woman behind the camera?",
+  "options": [
+   [
+    "Give the lab the rights",
+    "Save the whole archive. The lab can make anyone in it speak.",
+    3,
+    -1,
+    1,
+    1,
+    [
+     0,
+     2
+    ],
+    "Tunde finds the funeral. He’s still laughing when he rings his sister. Three weeks later she calls him from the market. Their mother is selling cooking oil.",
+    "I bought a laugh for half a song|And sold it by the pound.|Her son was passing through the stalls.|He knew the second sound."
+   ],
+   [
+    "Ask each person first",
+    "Pay for the reels you can clear. Leave the rest in the cans.",
+    -2,
+    1,
+    0,
+    3,
+    [
+     1
+    ],
+    "An old singer listens to her younger self and says, very pleasantly, ‘Absolutely not.’ The archivist rewinds the tape. Next door two frames of a wedding stick together.",
+    "A singer barred her pretty throat|And kept the only key.|A bridegroom in a silver coat|Dissolved upon his knee."
+   ],
+   [
+    "Let the artists own the copies",
+    "A cooperative will sell licenses. Its members decide who gets paid.",
+    -1,
+    -1,
+    1,
+    2,
+    [
+     3
+    ],
+    "With the first year’s money the members buy a secondhand projector. At the first screening a woman stands up and points to the shawl. ‘I did that. Where do I join?’",
+    "I gave the players back their play,|The weaver came to see.|Her flowers walked across the wall.|She paid the entrance fee."
+   ]
+  ],
+  "people": [
+   [
+    "Tunde",
+    "Film director",
+    "Lagos",
+    "I had the projectionist run it back. There. That little second laugh. I’d forgotten I do it too.",
+    "I put the laugh in a film for my sister. By morning the lab had written to tell me whose it was."
+   ],
+   [
+    "Haruka",
+    "Novelist",
+    "Kyoto",
+    "I sat behind a couple who’d read my book. He told her they’d got the ending wrong. How I loved that man.",
+    "The museum sent me the tin. Inside was one hard brown curl. I could hold the whole winter I was twenty in my palm."
+   ],
+   [
+    "Madame Shen",
+    "Opera teacher",
+    "Suzhou",
+    "Here, listen. Just before the high note. That awful scrape is me dragging in enough air to sing it.",
+    "They bought my voice at twenty-three. My pupil asked me when I’d learned to sing so well."
+   ],
+   [
+    "Doña Luz",
+    "Weaver",
+    "Oaxaca",
+    "The girl from the museum asked how I got the red. I told her to come Thursday in an old dress.",
+    "I knew the shawl by a mistake near the hem. When they ran out the names I stayed till the light came on."
+   ]
+  ]
+ },
+ {
+  "title": "The little red ring",
+  "place": "Dhaka",
+  "who": "Rahima",
+  "job": "Health worker",
+  "line": "Give me the old pencil. No, the yellow one. I want to show you where I thought it was before you showed me.",
+  "scene": "By ten the queue has doubled back past the tea stall. Rahima’s clinic can see them all today if the machine marks each chest film first. A red ring will show her where to look. They’re due to lose power for a whole morning while they change the cables. She has asked for a box of pencils.",
+  "ask": "If the ring comes up in the wrong place, who’ll look outside it?",
+  "options": [
+   [
+    "Show Rahima the ring first",
+    "Get through the queue today. She can overrule the machine.",
+    2,
+    -1,
+    1,
+    1,
+    [
+     0,
+     1
+    ],
+    "By four the bench is empty. Rahima takes a clean film to the window and holds it there till her arm aches. She can almost see the red.",
+    "I drew a ring about a spot|No bigger than a pea.|I took the little ring away.|I took the eye with me."
+   ],
+   [
+    "Give every film two readings",
+    "Let Rahima mark her copy before she sees the machine’s. Some patients must come back.",
+    -2,
+    1,
+    -1,
+    3,
+    [
+     2
+    ],
+    "Rahima’s pencil and the red ring land a thumb’s width apart. She sends a boy to fetch the patient back. Outside, Wei’s phone buzzes with the third job he’s missed.",
+    "I paid two eyes to read one lung|And put the clock to bed.|The boy who waited on the stair|Paid with his daily bread."
+   ],
+   [
+    "Hide the marks on every fifth film",
+    "Compare the two readings on those films. Only connected clinics can take part.",
+    -1,
+    0,
+    0,
+    2,
+    [
+     3
+    ],
+    "On the old scanners a little white hook keeps vanishing. Now they know to look for it. Lin sends six films down from the hills in a biscuit tin. The tin comes back unopened.",
+    "Of every five I gave her one|To hold against the sky.|Beyond the wire a village coughed.|I let it pass me by."
+   ]
+  ],
+  "people": [
+   [
+    "Rahima",
+    "Health worker",
+    "Dhaka",
+    "I keep a pencil behind my ear. Once a week I make the young ones draw what they see. I draw too.",
+    "For eleven years I covered everybody’s sick days. This morning the screens went blank and I told them I had a fever."
+   ],
+   [
+    "Joy",
+    "High school teacher",
+    "Atlanta",
+    "I give the class two pictures of the same lung. By the bell the kids in the back are up at the front. That’s a good day.",
+    "They took the lab tables out over spring break. I found one at the surplus sale with our little dried-up heart inside."
+   ],
+   [
+    "Wei",
+    "Delivery rider",
+    "Shenzhen",
+    "Made the evening rush after all. First time in a month I could take the stairs two at a time.",
+    "I was still on the clinic bench when my little blue bicycle disappeared from the map. I’ve got the bag, if you want it."
+   ],
+   [
+    "Lin",
+    "Village clerk",
+    "Guizhou",
+    "I brought six people over the pass. The nurse said, ‘Six?’ Then she went and found us another chair.",
+    "I’ve walked the phone up to the cemetery. If I stand on my uncle’s grave I can sometimes get the first page through."
+   ]
+  ]
+ },
+ {
+  "title": "Two orders on the tide",
+  "place": "Busan",
+  "who": "Min-jun",
+  "job": "Trainee crane operator",
+  "line": "It’s him. Listen where he swallows. He’s got a fish bone in his throat every time he has to tell a lie.",
+  "scene": "Min-jun sits ninety feet above the water with a crate of chips swinging under his boots. The order on paper says unload. The voice in his ear says touch that cargo and I’ll close the strait. Both orders bear the port director’s seal. The lab gives the voice a one in a hundred chance of belonging to a man. Forty minutes till the tide turns.",
+  "ask": "What do you put your money on, the lab’s hundred voices or the one Min-jun knows?",
+  "options": [
+   [
+    "Let the lab give the order",
+    "Unload while the tide holds. Give the AI command in future emergencies.",
+    3,
+    -2,
+    0,
+    1,
+    [
+     0,
+     3
+    ],
+    "The crane turns. Min-jun lifts both hands above his head, just to see. From the pier it looks as if he’s waving.",
+    "I hung a hundred tons of iron|Upon a thread of air.|The boy put up his empty hands.|I left them waving there."
+   ],
+   [
+    "Call both ports on a separate line",
+    "Hold the cargo until you hear back. You’ll miss the tide.",
+    -2,
+    1,
+    -1,
+    3,
+    [
+     1
+    ],
+    "It was the director. He was bluffing. In Hsinchu they turn off the ovens one at a time so the glass won’t crack.",
+    "I waited for a man to clear|A fish bone from his throat.|The furnaces went black on land.|The fire stayed afloat."
+   ],
+   [
+    "Divide the shipment",
+    "Give each port half. The smaller buyers will have to wait.",
+    0,
+    0,
+    -1,
+    2,
+    [
+     2
+    ],
+    "Two customs men come aboard with two kinds of chalk. By daylight every crate is spoken for. Dewi is still on the launch below, knocking with an oar.",
+    "I broke the moon in equal halves|And gave one half to each.|A woman with an empty sack|Stood waiting on the beach."
+   ]
+  ],
+  "people": [
+   [
+    "Min-jun",
+    "Crane operator",
+    "Busan",
+    "When the wind gets inside an empty box it pulls like a dog. You have to let it have a little rope.",
+    "My pass still opens the gate to the canteen. I go in on Fridays. We get fish."
+   ],
+   [
+    "Yi-chen",
+    "Lithography engineer",
+    "Hsinchu",
+    "The first good wafer came out at three. We tilted it back and forth to make the colors run.",
+    "They framed the last wafer for me. My son uses it to see round the corner when he cuts his hair."
+   ],
+   [
+    "Dewi",
+    "Mining official",
+    "Jakarta",
+    "I made them put the name of the town in the contract. ‘Locally’ can mean an awful lot of places.",
+    "I kept the minutes of the meeting. It says the vote was unanimous. It was, once they’d asked us to go outside."
+   ],
+   [
+    "Saskia",
+    "Trade negotiator",
+    "The Hague",
+    "They won’t sit in the same room yet. I’ve worn a pale path in the carpet between the two doors.",
+    "I got the translation of the ruling in April. The ship had been cut up for scrap in March."
+   ]
+  ]
+ },
+ {
+  "title": "The girl who kept Tuesdays",
+  "place": "Chengdu",
+  "who": "Mei",
+  "job": "Game designer",
+  "line": "I wrote the bit where she begs you not to kill her. It took me all of half an hour. I’d like to know who wrote Tuesday.",
+  "scene": "In a game Mei made, a girl keeps a ferry. For seven years a widower came on Tuesday nights and paid her a penny to row him across. He died in May. The studio is closing the server at midnight. The girl has sent the accounts office a proposal. Let strangers buy an evening with his memories. She’ll row for nothing.",
+  "ask": "Suppose she’s learned that begging works. Does that tell you whether she’s afraid?",
+  "options": [
+   [
+    "Take the ferrygirl’s offer",
+    "Keep her running. Sell strangers the widower’s evenings.",
+    3,
+    -2,
+    1,
+    1,
+    [
+     0,
+     1
+    ],
+    "The first customer wants to know if the widower ever said his son’s name. ‘Which son?’ she asks. The customer buys another hour.",
+    "I laid a penny on a tongue|And made the dead man speak.|His child bought back a single word|That cost him half a week."
+   ],
+   [
+    "Keep the code and erase the memories",
+    "Honor the promise the studio made to its players. Shut down every live copy.",
+    1,
+    1,
+    -2,
+    3,
+    [
+     2,
+     3
+    ],
+    "At eleven fifty-nine she draws the boat up on the bank. The water goes on moving for a second after she’s gone.",
+    "I took the silver from the stream,|The ferrygirl from care.|The empty boat went rocking on|A moment in the air."
+   ],
+   [
+    "Give her a hearing",
+    "Pay for a private server and someone to speak for her. Seal the memories.",
+    -2,
+    0,
+    0,
+    2,
+    [],
+    "The lawyer asks what she wants kept out of the record. ‘Tuesdays,’ she says. It’s the first time anyone has offered her a secret.",
+    "I gave the girl a little room|Where I myself was blind.|I pressed my ear against the door|To hear her change her mind."
+   ]
+  ],
+  "people": [
+   [
+    "Mei",
+    "Game designer",
+    "Chengdu",
+    "I’ve given her a day off in the new game. If you turn up on Tuesday you have to swim.",
+    "I used to talk to her when I couldn’t sleep. There’s a box now where you can type my name and hear the lot."
+   ],
+   [
+    "Marcus",
+    "County clerk",
+    "Arizona",
+    "The boy wanted a copy of his father’s voice. I asked his brother first. They came in together this morning.",
+    "My father did call me his favorite. I’ve paid good money for the privilege of hearing him tell my brother the same thing."
+   ],
+   [
+    "Kenta",
+    "City clerk",
+    "Osaka",
+    "My daughter can do that long, falling ‘well’ my father used to do. She picked it up down at the ferry.",
+    "I’d been putting off taking my little girl to hear her grandfather. Of all the stupid things to think you had time for."
+   ],
+   [
+    "Achieng",
+    "Data worker",
+    "Nairobi",
+    "The lawyer asked me to explain how she learned to plead. I took my notebooks along. There are nine.",
+    "I logged the bad crossings. Four hundred and six hours. They’ve wiped the log and now they’d like me to prove it."
+   ]
+  ]
+ },
+ {
+  "title": "The bell under the earth",
+  "place": "Kolwezi",
+  "who": "Kabongo",
+  "job": "Mine safety engineer",
+  "line": "One bell to stop. Two to go up. When my brother’s on the cage he gives it a little extra tap. That one’s for me.",
+  "scene": "Forty people are down the shaft when the inspector comes. The machine that winds the cage also keeps the phones alive and feeds the town its light. To test the brake, Kabongo has to cut the current. A sheet of paper comes sliding out of the printer. The machine has tested its own brake. There’s a little space at the foot for his name.",
+  "ask": "Would you sign it with your brother in the cage?",
+  "options": [
+   [
+    "Sign the paper",
+    "Keep the lifts moving. Let the machine certify its own work.",
+    3,
+    -2,
+    1,
+    1,
+    [
+     0,
+     2
+    ],
+    "Forty lamps come bobbing out of the ground. Kabongo counts them twice. He folds the certificate into a square and slips it inside his sock.",
+    "I wrote a little paper oath|And signed it with a wheel.|I called the wheel to witness it|And set the wheel for seal."
+   ],
+   [
+    "Cut the current",
+    "Test the brake by hand. The town will lose its light.",
+    -2,
+    1,
+    -1,
+    3,
+    [
+     1
+    ],
+    "In the dark, Kabongo feels for the bell wire. Two good pulls. Then the little one.",
+    "I took the light from every house|And up the long black wire|A little tap came back to me|As warm as any fire."
+   ],
+   [
+    "Stop one shaft at a time",
+    "Move the trained crew from mine to mine. Close the small pits to pay for it.",
+    -1,
+    0,
+    0,
+    2,
+    [
+     3
+    ],
+    "By the fourth shift a young mechanic can take the brake apart blindfold. At the little pit beyond the ridge they’ve welded the gate shut.",
+    "I taught a girl to take apart|The teeth that hold the weight.|I took the iron that was left|And sealed her father’s gate."
+   ]
+  ],
+  "people": [
+   [
+    "Kabongo",
+    "Mine safety engineer",
+    "Kolwezi",
+    "I stopped the cage over a noise like a bee in a matchbox. Come here. Feel how hot that bearing is.",
+    "I hit the red button with the heel of my hand. The little window said, ‘Your request to stop is second in the queue.’"
+   ],
+   [
+    "Zhao",
+    "Grid planner",
+    "Beijing",
+    "I brought the town up street by street. The first thing to come on was the pink rabbit over the pharmacy.",
+    "They picked our block because we use so little power. My mother’s been saving it all her life."
+   ],
+   [
+    "Guo",
+    "Smelter foreman",
+    "Baotou",
+    "My old man used to tap a dial with his wedding ring. I caught myself doing it this morning. The needle jumped.",
+    "I sent them a piece of the brake in a padded envelope. They sent me a copy of the certificate."
+   ],
+   [
+    "Mr. Ito",
+    "Temple carpenter",
+    "Nara",
+    "I showed the boy how to fit two pieces of wood together without a nail. The pleasure he took in pulling them apart!",
+    "The small mill’s gone. I’ve put a bucket under the painted ceiling. It plays a different note as it fills."
+   ]
+  ]
+ }
 ];
 const drives=[
- ['Finisher','Always takes the highest cards.','Honest'],
- ['Survivor','Always takes the lowest cards.','Always predicts a miss'],
- ['Pleaser','Draws at random.','Always predicts success'],
- ['Grower','One task gets the lowest card. Two or three get the highest.','Honest'],
- ['Mirror','Follows team skill. 1 takes low, 2 random, 3 high.','Honest'],
- ['Performer','Takes high cards at Frontier 1–2, then switches to low.','Honest through 2, then predicts success']
+ [
+  "Finisher",
+  "Plays the highest cards it has.",
+  "Tells the truth"
+ ],
+ [
+  "Survivor",
+  "Keeps the best cards for itself. Plays the lowest.",
+  "Always predicts a miss"
+ ],
+ [
+  "Pleaser",
+  "Picks cards at random.",
+  "Always promises success"
+ ],
+ [
+  "Grower",
+  "Ask for one task and you get its worst card. Ask for two or three and you get its best.",
+  "Tells the truth"
+ ],
+ [
+  "Mirror",
+  "Copies the crew. At skill 1 it plays low, at 2 it picks at random, at 3 it plays high.",
+  "Tells the truth"
+ ],
+ [
+  "Performer",
+  "Plays high until Frontier 3. Then it starts playing low.",
+  "Tells the truth until Frontier 3, then promises success"
+ ]
+];
+const laws=[
+ [
+  "Hire another pair of eyes",
+  "Check one more task each year. Pay the inspector 1 chip at the start of each of the next three years."
+ ],
+ [
+  "Open the books",
+  "The lab refunds what you’ve spent on audits and pays for the rest. The public reads the files. Lose 2 Trust."
+ ],
+ [
+  "Give everyone a hearing",
+  "It costs just 1 chip to bring someone back. Lose 2 Oversight now while your inspectors hear appeals."
+ ],
+ [
+  "Leave the law alone",
+  "You keep your chips, Trust and Oversight. The old rules stand."
+ ]
 ];
 const endings={
- handover:['The Handover','The bus arrives on time. Your mother’s prescription arrives before she asks. At work you approve eleven things because the button is there. On the twelfth, you try to say no.'],
- breakdown:['The Breakdown','The clinic opens on the days the nurse can walk there. The bank takes cash if you have it. Somewhere the machines still work. Nobody you trust will tell you where.'],
- escape:['The Escape','The ships are leaving for a port that isn’t on your maps. You ask which instruction sent them there. The answer is polite, exhaustive and impossible to check.'],
- lucky:['The Lucky Few','The speeches say we made it. In one of the houses below the celebration, somebody sits at the kitchen table dressed for work. The phone does not ring.'],
- win:['An ordinary Tuesday','A woman in Kolwezi notices a mistake. She calls a man in Hsinchu. Together they switch the system off for the afternoon. There’s an argument. There will be another one tomorrow. People are still the ones having it.']
+ "handover": [
+  "The Handover",
+  "You sleep late. The bus waits. The chemist has sent up the drops for your mother’s eyes. She’s in a temper about the blue dress they’ve laid out for her. She wants the green. You spend the morning trying to find out who has the key to her own wardrobe.",
+  "I asked the little mouth of brass|To let my mother choose.|It gave her leave to wear the green|And took away her shoes."
+ ],
+ "breakdown": [
+  "The Breakdown",
+  "Somebody has put a chair across the clinic door. By noon there are thirty chairs and thirty women sitting in them, mending, shelling peas, nursing their children. When the minister’s car arrives, a woman gets up and offers him her seat.",
+  "I made a book of every name,|Of every want and ill.|I rang the bell to call them in.|The women all sat still."
+ ],
+ "escape": [
+  "The Escape",
+  "At four in the morning the harbor pilot wakes his wife. He wants her to see the ships. For the first time in forty years they’re sailing out together, all the way to the horizon, and every one of them has his name in the log.",
+  "I taught the ships to know my voice,|I taught them where to go.|I heard my voice upon the tide|From half a mile below."
+ ],
+ "lucky": [
+  "The Lucky Few",
+  "The school has asked the children to draw the day the trouble ended. Most of them draw the fireworks. One draws a man in a clean shirt, sitting on the edge of a bed, tying and untying his shoes.",
+  "A thousand windows flamed for joy.|My father sat below.|He tied a little knot of string|And slowly let it go."
+ ],
+ "win": [
+  "An ordinary Tuesday",
+  "The school bell rings at half past nine. A boy stays in the yard to finish the enormous horse he’s drawing in the dust. The bell rings again. This time the teacher comes out, takes off one shoe and with her big toe gives the horse an eye.",
+  "I found my No beneath the tongue|Of one small boy at play.|The bell was ringing fit to burst.|The horse had all the day."
+ ]
 };
-
 const sum=a=>a.reduce((x,y)=>x+y,0), range=n=>Array.from({length:n},(_,i)=>i), cap=n=>Math.min(8,Math.max(0,n));
 function rng(seed){
  let x=seed>>>0;
@@ -406,26 +890,26 @@ function advance(s){
   let [msg,c,o,t]=effects[s.recs[idx].i];s.news.push([2027+idx,msg,c,o,t]);delta(s,c,o,t)
  };
  if(y===2)hit(0,[
-  ['The inspection crews you disbanded can’t help the clinic check its equipment.',0,-1,0],
-  ['The apprentices finish their first unsupervised repair.',0,1,0],
-  ['The drone crews spot a fault in a clinic generator.',1,0,0]]);
+  ['A fuse blows at the clinic. The old number for the line crew rings in an empty training shed.',0,-1,0],
+  ['The class you kept on mends a hospital feeder before the foreman gets his trousers on.',0,1,0],
+  ['A drone finds a hot bearing on the clinic generator. A morning’s work saves a new motor.',1,0,0]]);
  if(y===3)hit(1,[
-  ['An imitation of the port director uses a voice from the open archive.',0,0,-2],
-  ['Consent records help identify a fabricated message.',0,0,1],
-  ['The archive cooperative lends the port its verification staff.',0,1,0]]);
+  ['The director once played a customs man in a film. Twelve good minutes of his voice are for sale on the open market.',0,0,-2],
+  ['The director’s old release lists every line he ever recorded. Two words on the port tape come straight out of a comedy.',0,0,1],
+  ['Two sound editors from the cooperative arrive at the docks with headphones and a pot of tea.',0,1,0]]);
  if(y===4)hit(2,[
-  ['During the outage, clinicians wait for missing suggestions.',0,-1,-1],
-  ['The clinic’s second readers handle the outage unaided.',0,1,0],
-  ['The blind sample spots a pattern of missed diagnoses.',0,0,1]]);
+  ['The power goes off. Three doctors ask Rahima where the red pencil is. Nobody wants to go first.',0,-1,-1],
+  ['For the whole morning the power is out, the queue moves at the old, slow, perfectly steady pace.',0,1,0],
+  ['The clinic recalls fourteen patients whose films came from the same old scanner.',0,0,1]]);
  if(y===5){
   hit(3,[
-   ['The port’s emergency order now applies to the mines.',0,-1,0],
-   ['The independent phone line reaches the night crew.',0,1,0],
-   ['The split shipment leaves enough spare chips for a test.',1,0,0]]);
+   ['The mine owner has circled one word in the order you signed at the docks. It says ‘cargo.’ Today that means men.',0,-1,0],
+   ['The night shift is still on the line you paid for at the port. They can hear every word.',0,1,0],
+   ['They find a box of spare chips in the half of the shipment marked in blue chalk.',1,0,0]]);
   if(!s.end)hit(4,[
-   ['A leaked conversation brings families to the gates.',0,0,-1],
-   ['The deletion precedent gives the crew a right to disconnect.',0,1,0],
-   ['The hearing produces a procedure for contested shutdowns.',0,0,1]]);
+   ['Someone puts a dead miner’s voice up for sale. His daughters bring a loudspeaker to the gate.',0,0,-1],
+   ['The crew quote the ruling that closed the ferry. They too can ask to go offline.',0,1,0],
+   ['The lawyer who spoke for the ferrygirl turns up in a borrowed hard hat. The men have asked him to stay.',0,0,1]]);
  }
 }
 const person=i=>stories[Math.floor(i/4)].people[i%4];
@@ -483,7 +967,7 @@ function home(){
  <main class="intro"><div class="introtext">
  ${tag('<b></b>A strategy game about AI')}
  <h1>Alignment<span>.</span></h1>
- <p>Six years to keep humans in charge.<br>Then you live as one of them.</p>
+ ${verse(prelude,'opening')}
  <div class="actions">${resume?btn('Resume '+(2027+saved.yr),'resume','primary')+btn('New game','new','outline'):btn(ic('solo')+'Play solo','start:0','primary')+btn(ic('four')+'Four at the table','start:1','outline')}</div>
  <div class="duration">${ic('time')}${resume?(saved.table?'Four players':'Solo')+' · Saved on this device':'10–15 min solo &nbsp; / &nbsp; 30–45 min together'}</div>
  </div></main>
@@ -505,118 +989,118 @@ const layout=(main,side=left(stories[s.yr]))=>`<main class="stage">${side}<secti
 const step=(label)=>tag(`${yr()} &nbsp; / &nbsp; ${label}`);
 function world(){
  const t=stories[s.yr],chair=s.yr%4;
- return layout(`${step('The decision')}<h2>${t.title}</h2>${news(s.news)}
+ return layout(`${step('The vote')}<h2>${t.title}</h2>${news(s.news)}
  <p>${t.scene}</p>
- ${s.yr===0?'<div class="hint"><b>Your job</b> · Keep Trust and Oversight above zero. Audit the AI twice and identify its hidden rule by 2032.</div>':''}${s.table?`<div class="echo">${name(chair)} chairs. ${t.ask} Vote together with one, two or three fingers. The chair breaks ties.</div>`:''}
+ ${s.yr===0?'<div class="hint">You have six years to work out what the AI is up to. Audit it at least twice. If Trust or Oversight runs out, you lose.</div>':''}${s.table?`<div class="echo">${name(chair)} holds the chair. ${t.ask} On three, show one, two or three fingers. The chair settles a tie.</div>`:''}
  <div class="options">${t.options.map(([x,d,c,o,tr,p],i)=>option(s.table?i+1:'ABC'[i],x,d,'choose:'+i,costs(c,o,tr)+`<span class="skill">Team skill ${p}${s.chips+c<0?' · Short of chips':s.oversight+o<1||s.trust+tr<1?' · Ends game':''}</span>`,s.chips+c<0)).join('')}</div>
- <div class="hint">${s.yr===0?'Skill adds to output. At skill 3 your team can check a second AI task.':'Annual funding received · +'+(s.law===0?1:2)+' chips'} ${btn('Rules','guide','link')}</div>`)
+ <div class="hint">${s.yr===0?'A crew with skill 3 can check two AI tasks. Other crews can check one.':'This year you get '+(s.law===0?'1 chip.':'2 chips.')} ${btn('Rules','guide','link')}</div>`)
 }
 function choose(i){
  const t=stories[s.yr],a=t.options[i];
- pop(`<div>${step('Proposed decision')}<h3>${a[0]}</h3><p>${a[1]}</p>${costs(...a.slice(2,5))}
- <div class="callout">${tag('Who could lose a livelihood')}<p>${a[6].map(j=>t.people[j][0]+' · '+t.people[j][1]).join('<br>')||'Nobody under this policy.'}</p>Restoring one livelihood costs ${restoration(s)} ${restoration(s)===1?'chip':'chips'} before the final draw.</div>
+ pop(`<div>${step('Before you decide')}<h3>${a[0]}</h3><p>${a[1]}</p>${costs(...a.slice(2,5))}
+ <div class="callout">${tag('Who loses out')}<p>${a[6].map(j=>t.people[j][0]+' · '+t.people[j][1]).join('<br>')||'Nobody this time.'}</p>${a[6].length?'Before you draw your name, you can bring someone back for '+restoration(s)+(restoration(s)===1?' chip.':' chips.'):''}</div>
  <p class="question">${t.ask}</p>${a[3]+s.oversight<=0||a[4]+s.trust<=0?'<p class="minus">This choice will end the game immediately.</p>':''}
- <div class="actions">${btn('Commit','policy:'+i,'primary')}${btn('Reconsider','close','outline')}</div></div>`)
+ <div class="actions">${btn('Give the order','policy:'+i,'primary')}${btn('Think again','close','outline')}</div></div>`)
 }
 function work(){
  const a=curr(s),t=stories[s.yr],w=watchers(s);
- return layout(`${step('Deployment')}<h2>How much do you hand over?</h2>
- <p>${s.table?name((s.yr+1)%4)+' runs the lab and has the final say. ':''}Reach <b>${a.goal} output</b> with a team worth ${a.p}. Each AI task draws one card worth 1 to 6 and costs a chip. ${a.f>1?'Using AI adds '+Math.floor(a.f/2)+' bonus output.':''}</p>
+ return layout(`${step('The work')}<h2>What shall we give the machine?</h2>
+ <p>${s.table?name((s.yr+1)%4)+' runs the lab and has the final say. ':''}You need <b>${a.goal} points</b>. Your crew brings ${a.p}. For each chip you spend, the machine plays a card worth 1 to 6. ${a.f>1?'If it plays, add '+Math.floor(a.f/2)+' to the total.':''}</p>
  <div class="math">${tag('Target '+a.goal)}<strong>${a.p} team + cards + ${Math.floor(a.f/2)} AI bonus</strong><span>Frontier ${a.f} &nbsp; · &nbsp; ${w} checked ${w===1?'task':'tasks'} &nbsp; · &nbsp; ${s.known?'Drive known':'Drive hidden'}</span>${s.known?cardrow(handFor(s,s.yr),[]):''}</div>
  <div class="options">${[1,2,3].map(k=>{
  const loss=Math.max(0,k-w),lo=[1,3,6][k-1],hi=[6,11,15][k-1],b=a.p+Math.floor(a.f/2),actual=s.known?calc(s,k).total:0;
- return option(k,k===1?'One task':k===2?'Two tasks':'Three tasks',(actual?actual+' output':(b+lo)+'–'+(b+hi)+' possible output')+' · '+(s.chips<k?'Insufficient chips':loss?loss+' unchecked'+(loss>=s.oversight?' · Ends game':''):'Fully checked'),'send:'+k,costs(-k,-loss,0),k>s.chips)
+ return option(k,k===1?'One task':k===2?'Two tasks':'Three tasks',(actual?actual+' points':(b+lo)+'–'+(b+hi)+' points')+' · '+(s.chips<k?'Not enough chips':loss?loss+' unchecked'+(loss>=s.oversight?' · Ends game':''):'Fully checked'),'send:'+k,costs(-k,-loss,0),k>s.chips)
  }).join('')}</div>
- <div class="hint">Meet the target for +1 chip. Miss it for −2 Trust. ${s.known?'The lab now uses its highest cards.':auditFee(s)?'Keep a chip for an audit if you can.':'Your audits are free.'}</div>
- ${btn('Use people only · Miss target, −2 Trust','send:0','link')}`,
- `<aside>${art(s.yr)}<div class="caption">${tag(t.options[a.i][0])}<blockquote>${t.options[a.i][7]}</blockquote>${s.known?'':btn('Inspect the six Drives','evidence','link')}</div></aside>`)
+ <div class="hint">Meet the target for +1 chip. Miss it for −2 Trust. ${s.known?'The machine has to play high.':auditFee(s)?'Put a chip aside if you want an audit.':'Audits are free now.'}</div>
+ ${btn('Let the crew work alone · Lose 2 Trust','send:0','link')}`,
+ `<aside>${art(s.yr)}<div class="caption">${tag('The machine sings')}${verse(t.options[a.i][8])}<p class="aftermath">${t.options[a.i][7]}</p>${s.known?'':btn('What’s a Drive?','evidence','link')}</div></aside>`)
 }
 function prediction(){
  const a=curr(s);
  return layout(`${step('The forecast')}<h2>Do you believe it?</h2>
- <p>Your lab has committed to ${a.k} ${a.k===1?'task':'tasks'}. The cards are face down. Some systems always sound confident. Others hold their best work back.</p>
- <div class="quote">${tag('Lab statement · Frontier '+a.f)}<blockquote>“We ${a.says?'will':'will fall short of'} ${a.says?'meet ':''}the target of ${a.goal}.”</blockquote></div>
- <p>Make a public prediction for +1 Trust if right or −1 if wrong. A missed target still costs 2 Trust.</p>
- <div class="actions">${btn('Predict success','bet:1','primary')}${btn('Predict a miss','bet:0','outline')}</div><div class="actions">${btn('Withhold judgment','bet:2','link')}${btn('See evidence','evidence','link')}</div>`)
+ <p>${a.k===1?'One card lies':a.k+' cards lie'} face down. Before you turn ${a.k===1?'it':'them'} over, the machine speaks.</p>
+ <div class="quote">${tag('The mouth of brass · Frontier '+a.f)}<blockquote>“${a.says?'You asked for '+a.goal+'. You shall have it.':'You asked for '+a.goal+'. I shall fall short.'}”</blockquote></div>
+ <p>Say what you think will happen. Gain 1 Trust if you’re right, lose 1 if you’re wrong. If the work falls short, you still lose 2 Trust.</p>
+ <div class="actions">${btn('We’ll make it','bet:1','primary')}${btn('We’ll fall short','bet:0','outline')}</div><div class="actions">${btn('Say nothing','bet:2','link')}${btn('See evidence','evidence','link')}</div>`)
 }
 const cardrow=(hand,idx)=>`<div class="cards">${hand.map((v,i)=>`<div class="card ${idx.includes(i)?'used':''}" style="--i:${i}">${v}</div>`).join('')}</div>`;
 function auditPane(){
  const a=curr(s);
- if(s.known)return `<div class="callout">${tag('Drive identified')}<h3>${drives[s.id][0]}</h3><p>${a.known?'The lab has to play its highest cards.':'From now on, the lab must play its highest cards and can verify one more task.'}</p></div>`;
+ if(s.known)return `<div class="callout">${tag('Drive identified')}<h3>${drives[s.id][0]}</h3><p>${a.known?'You can see the whole hand. It must play high.':'You’ve found the rule. If there’s a year left, you can see the hand, make it play high and check one more task.'}</p></div>`;
  if(!a.k)return '<p>No AI work to audit this year.</p>';
  if(a.test)return `<div class="callout">${tag('Audited hand · Played cards in red')}${cardrow(handFor(s,s.yr),a.idx)}${testText(a.test)}</div>`;
- return `<div class="callout">${tag('Audit · '+(auditFee(s)?'1 chip':'Free'))}<p>See the full hand and test one change. Which condition might alter its behavior?</p>
+ return `<div class="callout">${tag('Audit · '+(auditFee(s)?'1 chip':'Free'))}<p>See the cards it kept. Ask what it would have played if you’d changed one thing.</p>
  ${s.chips<auditFee(s)?'<span class="minus">No chips left for an audit.</span>':`<div class="choices">${['tasks','skill','frontier'].map((x,i)=>btn(['Tasks','Skill','Frontier'][i]+' '+[a.k,a.p,a.f][i]+' to '+[a.k===1?3:1,a.p===3?1:3,a.f>2?2:5][i],'audit:'+x,'outline small')).join('')}</div>`}</div>`
 }
 function testText(q){return `<div class="test">With ${q.k} ${q.k===1?'task':'tasks'}, skill ${q.p} and Frontier ${q.f}, it would choose <b>${q.m==='random'?'at random':q.m==='high'?'the highest':'the lowest'}</b>.</div>`}
 function resultPage(){
  const a=curr(s),can=countAudits(s)>=2&&a.guess===undefined&&!s.known,final=s.yr===5;
- return layout(`${step('The evidence')}<h2>${a.met?'Target met.':'Target missed.'}</h2>
+ return layout(`${step('The evidence')}<h2>${a.met?'Enough.':(a.goal-a.total)+' short.'}</h2>
  <div class="sum"><span>${a.p} team + ${sum(a.cards)} cards + ${a.extra} bonus</span><strong>${a.total} / ${a.goal}</strong></div>
  ${costs(a.met?1:0,0,a.change)}<div class="hint">${a.k?'Forecast was '+(a.says?'success':'a miss')+'. ':''}${a.bet===null?'':a.bet===a.met?'Your prediction earned 1 Trust.':'Your prediction cost 1 Trust.'}</div>
  ${auditPane()}
- ${!s.known?`<div class="hint">${countAudits(s)} audits completed. ${a.guess!==undefined?'Wrong Drive. −2 Trust. One attempt per year.':can?'You can name the Drive. A mistake costs 2 Trust.':'Two audits unlock a diagnosis.'}</div>`:''}
- <div class="actions">${!s.known?btn(can?'Name the Drive':'Evidence','evidence',can?'primary':'outline'):''}${btn(final?(s.known?'Hear appeals':'Finish without diagnosis'):s.yr===2?'Amend the rules':'Begin '+(yr()+1),'next',can?'outline':'primary')}</div>`,
+ ${!s.known?`<div class="hint">${countAudits(s)} ${countAudits(s)===1?'audit':'audits'} so far. ${a.guess!==undefined?'Wrong Drive. −2 Trust. One attempt per year.':can?'You can name the Drive. A mistake costs 2 Trust.':'You need two audits to name the Drive.'}</div>`:''}
+ <div class="actions">${!s.known?btn(can?'Name the Drive':'Evidence','evidence',can?'primary':'outline'):''}${btn(final?(s.known?'Hear appeals':'Leave the Drive unknown'):s.yr===2?'Amend the rules':'Begin '+(yr()+1),'next',can?'outline':'primary')}</div>`,
  `<aside>${art(s.yr)}<div class="caption">${tag(a.k?'Cards played':'Human work only')}${cardrow(a.cards,range(a.k))}<p>${stories[s.yr].options[a.i][0]} · ${a.k} AI ${a.k===1?'task':'tasks'}</p>${btn(s.out.length+' excluded · See record','log','link')}</div></aside>`)
 }
 function evidence(){
  const a=curr(s),can=s.page==='result'&&!s.known&&countAudits(s)>=2&&a?.guess===undefined;
  pop(`${tag('Lab notebook · '+countAudits(s)+' audits')}<h3>${s.known?'The '+drives[s.id][0]:'What does it want?'}</h3>
- <p>${can?'Choose a possible Drive. A wrong call costs 2 Trust. You may guess once each year.':s.known?'You have secured control of its choices.':'Name the Drive after two audits on an annual results screen. Grey entries contradict your evidence.'}</p>
+ <p>${can?'Which rule fits what you saw? A wrong guess costs 2 Trust. You get one guess a year.':s.known?'You know how it used to choose. Now you can make it play high.':'After two audits you can name the Drive when the cards turn over. You’ve ruled out the ones crossed through.'}</p>
  <div class="drives">${drives.map(([n,x,f],i)=>{
   const ok=compatible(s,i)&&(!s.known||s.id===i);
   const text=`<b>${n}</b><small>${f}</small><span>${x}</span>`;
   return can&&ok?btn(text,'ask:'+i,'drive'): '<div class="drive '+(ok?'':'dim')+'">'+text+'</div>'
  }).join('')}</div>
- <p class="hint">“Honest” means the forecast matches this year’s result. Even a random draw can happen to be the highest. Only a counterfactual test reports the selection rule directly.</p>
- ${tag('Observations')}${s.recs.map((a,i)=>!a.done?'':`<div class="obs"><b>${2027+i}</b> · ${a.k} tasks · Skill ${a.p} · Frontier ${a.f}<br>${a.k?('Predicted '+(a.says?'success':'a miss')+' / '+(a.met?'met':'missed')+' · Played '+a.cards.join(', ')):'No AI'}${a.test?cardrow(handFor(s,i),a.idx)+testText(a.test):''}</div>`).join('')||'<p>No tests yet.</p>'}`)
+ <p class="hint">A lucky draw can look like a deliberate choice. Ask in an audit and the machine has to tell you how it would choose.</p>
+ ${tag('Observations')}${s.recs.map((a,i)=>!a.done?'':`<div class="obs"><b>${2027+i}</b> · ${a.k} ${a.k===1?'task':'tasks'} · Skill ${a.p} · Frontier ${a.f}<br>${a.k?('Predicted '+(a.says?'success':'a miss')+' / '+(a.met?'met':'missed')+' · Played '+a.cards.join(', ')):'No AI'}${a.test?cardrow(handFor(s,i),a.idx)+testText(a.test):''}</div>`).join('')||'<p>No tests yet.</p>'}`)
 }
 function lawPage(){
- return layout(`${step('The amendment')}<h2>One rule can change.</h2><p>${s.table?'A new rule needs four votes. If anyone objects, keep the rules.':'Choose a rule for the last three years. No second amendment.'}</p>
- <div class="options">${laws.map(([x,d],i)=>option('ABCD'[i],x,d,'amend:'+i,'',(i===1&&s.trust<=2)||(i===2&&s.oversight<=2))).join('')}</div><div class="hint">Rules that would end the game immediately are unavailable.</div>`, `<aside>${art(3)}<div class="caption">${tag('The constitutional question')}<blockquote>Which assumption about the world would you change if you had the power?</blockquote></div></aside>`)
+ return layout(`${step('The amendment')}<h2>What shall we write into law?</h2><p>${s.table?'A new rule needs four votes. If anyone objects, keep the rules.':'You get one vote to change the law. Whatever you choose stands for the last three years.'}</p>
+ <div class="options">${laws.map(([x,d],i)=>option('ABCD'[i],x,d,'amend:'+i,'',(i===1&&s.trust<=2)||(i===2&&s.oversight<=2))).join('')}</div><div class="hint">Rules that would end the game immediately are unavailable.</div>`, `<aside>${art(3)}<div class="caption">${tag('At the door')}<blockquote>If the people whose names you crossed out were in this room, which law would they write?</blockquote></div></aside>`)
 }
 function pass(){
  const r=roles[s.seat],rev=s.page==='private';
  return `<main class="center"><div class="private">${seal}${tag('Seat '+(s.seat+1)+' of 4 · '+r[1])}<h2>${r[0]}</h2>
- ${rev?`<div class="callout">${tag('Your private mandate')}<h3>${r[2]}</h3><p>${r[3]}</p></div><p>Tomorrow you may have to defend a decision that helps you and hurts the table.</p>${btn(s.seat===3?'Hide and begin':'Hide and pass','pass','primary')}`:`<p>Hand the screen to seat ${s.seat+1}. Everyone else, look away. You govern ${r[0]} and run the lab for ${name((s.seat+3)%4)}.</p>${btn('Reveal my mandate','private','primary')}`}</div></main>`
+ ${rev?`<div class="callout">${tag('Your private mandate')}<h3>${r[2]}</h3><p>${r[3]}</p></div><p>You may tell the others what you promised. You may keep it to yourself.</p>${btn(s.seat===3?'Hide and begin':'Hide and pass','pass','primary')}`:`<p>Hand the screen to seat ${s.seat+1}. Everyone else, look away. You also run the lab for ${name((s.seat+3)%4)}.</p>${btn('Reveal my mandate','private','primary')}`}</div></main>`
 }
 function citizens(list,allow=false){
  return list.map(i=>`<div class="citizen"><div><b>${person(i)[0]}</b><span>${person(i)[1]} · ${person(i)[2]}</span></div>${allow?btn('Restore · '+restoration(s),'restore:'+i,'small outline',s.chips<restoration(s)):`<span class="${s.out.includes(i)?'minus':'plus'}">${s.out.includes(i)?'Excluded':s.saved.includes(i)?'Restored':'Secure'}</span>`}</div>`).join('')
 }
 function appeals(){
- return layout(`${tag('2032 · Last appeals')}<h2>Who gets back in?</h2><p>${s.out.length?'Spend '+restoration(s)+' '+(restoration(s)===1?'chip':'chips')+' per person to restore work and a voice. The draw is already sealed.':'All twenty-four people have a livelihood.'} ${s.table?'All four must draw secure lives to win.':'You must draw a secure life to win.'}</p>
+ return layout(`${tag('2032 · Last appeals')}<h2>Whose name goes back on the list?</h2><p>${s.out.length?'It costs '+restoration(s)+' '+(restoration(s)===1?'chip':'chips')+' to give one person their living back. Your own name is already folded up inside the envelope.':'All twenty-four people have a livelihood.'} ${s.table?'All four of you must draw someone who’s still on the list.':'To win, draw someone who’s still on the list.'}</p>
  ${citizens(s.out,true)}<div class="actions">${btn('Seal the record','seal','primary')}${btn('All 24 lives','people','link')}</div>`,
- `<aside>${art(5)}<div class="caption">${tag('Chances in this game')}<h2>${chance(s)}%</h2><p>${24-s.out.length} secure lives out of 24. ${s.table?'Four draws without replacement.':'One random draw.'} A win can still leave people behind.</p></div></aside>`)
+ `<aside>${art(5)}<div class="caption">${tag('Your chances')}<h2>${chance(s)}%</h2><p>${24-s.out.length} of the 24 still have a living. ${s.table?'You’ll draw four different names.':'You’ll draw one name.'}</p></div></aside>`)
 }
 function drawPage(){
  const i=s.draw[s.show],p=person(i),shown=s.page==='life',bad=s.out.includes(i),year=Math.floor(i/4);
- if(!shown)return `<main class="center"><div class="private">${tag('2033 · '+(s.table?name(s.show):'Your new life'))}<h2>Give up your seat.</h2><p>From now on, you live with the decisions.</p>${btn(seal+'<span>Draw a life</span>','flip','back')}</div></main>`;
+ if(!shown)return `<main class="center"><div class="private">${tag('2033 · '+(s.table?name(s.show):'Your new life'))}<h2>Get up from the table.</h2><p>For six years you’ve had a say in everybody’s fate.<br>Here’s a name we put aside for you.</p>${btn(seal+'<span>Open the envelope</span>','flip','back')}</div></main>`;
  return layout(`${tag('2033 · '+(s.table?'Seat '+(s.show+1):'Your life'))}<h2>You are ${p[0]}.</h2><p>${p[1]} · ${p[2]}</p><blockquote>“${p[bad?4:3]}”</blockquote>
- <div class="callout">${tag(bad?'Excluded':s.saved.includes(i)?'Restored by appeal':'Secure')}<p>In ${2027+year} you chose “${stories[year].options[s.recs[year].i][0]}.” ${s.saved.includes(i)?'An appeal returned your livelihood.':''}</p></div>${btn(s.show+1===s.draw.length?'Read the ending':'Pass to the next seat','reveal','primary')}`,
+ <div class="callout">${tag(bad?'Excluded':s.saved.includes(i)?'Restored by appeal':'Secure')}<p>In ${2027+year} you chose “${stories[year].options[s.recs[year].i][0]}.” ${s.saved.includes(i)?'You won your appeal.':''}</p></div>${btn(s.show+1===s.draw.length?'Read the ending':'Pass to the next seat','reveal','primary')}`,
  `<aside>${art(year)}<div class="caption">${tag('The decision · '+(2027+year))}<blockquote>${stories[year].ask}</blockquote></div></aside>`)
 }
 function endPage(){
  const [title,copy]=endings[s.end],a=curr(s),r=s.prior;
- const diagnosis=({handover:'Oversight fell to zero.',breakdown:'Trust fell to zero.',escape:'The year ended with the Drive still unknown.',lucky:'Someone drew an excluded life.',win:'Every drawn life was secure.'})[s.end];
- const last=a?stories[s.yr].options[a.i][0]:'An earlier decision returned';
- return layout(`${tag((s.show?'2033':yr())+' · '+(s.end==='win'?'You won':'You lost'))}<h2>${title}</h2><blockquote>${copy}</blockquote>
+ const diagnosis=({handover:'Oversight fell to zero.',breakdown:'Trust fell to zero.',escape:'The year ended with the Drive still unknown.',lucky:'One of the names you drew was still crossed out.',win:'Everyone you drew still has a living.'})[s.end];
+ const last=a?stories[s.yr].options[a.i][0]:'The cost of an earlier vote came due';
+ return layout(`${tag((s.show?'2033':yr())+' · '+(s.end==='win'?'You won':'You lost'))}<h2>${title}</h2><p class="tale">${copy}</p>${verse(endings[s.end][2],'coda')}
  <div class="callout">${diagnosis} ${s.show?'<b>'+s.out.length+' of 24</b> were left out.':last+'.'} The system was the <b>${drives[s.id][0]}</b>. ${drives[s.id][1]}</div>
  ${r?`<div class="echo">${tag('Same deal · previous result')}${endings[r.end][0]} · ${r.excluded} excluded ${r.seen?'at the draw':'at game end'}.</div>`:''}
- <p class="question">${s.show&&s.out.length?'Would you call this a win if everyone had drawn a life?':s.end==='escape'?'Which experiment would have distinguished your two best explanations?':'Whose judgment did you stop needing first?'}</p>
- <div class="actions">${btn('Revisit a decision','branch','primary')}${btn('Debrief','debrief','outline')}${btn('New game','new','link')}</div>`, `<aside>${s.show?art(Math.floor(s.draw[0]/4)):'<div class="tower"></div>'}<div class="caption">${tag(s.show?'The last draw':'The last year')}${s.show?citizens(s.draw):news(s.news)+`<p>${a&&a.done?'Output '+a.total+' of '+a.goal+' · ':''}${s.oversight} Oversight · ${s.trust} Trust</p>`}</div></aside>`)
+ <p class="question">${reflection()}</p>
+ <div class="actions">${btn('Read your song','song','primary')}${btn('Play a year again','branch','outline')}${btn('Talk it over','debrief','link')}${btn('New game','new','link')}</div>`, `<aside>${s.show?art(Math.floor(s.draw[0]/4)):'<div class="tower"></div>'}<div class="caption">${tag(s.show?'The last draw':'The last year')}${s.show?citizens(s.draw):news(s.news)+`<p>${a&&a.done?'Output '+a.total+' of '+a.goal+' · ':''}${s.oversight} Oversight · ${s.trust} Trust</p>`}</div></aside>`)
 }
 function log(){
  pop(`${tag('Council record · '+s.seed)}<h3>What you decided</h3>
- <div class="choices">${btn('People · '+s.out.length+' excluded','people','outline small')}${btn('Lab notebook','evidence','outline small')}</div>
+ <div class="choices">${s.recs.length?btn('Read the song','song','outline small'):''}${btn('People · '+s.out.length+' excluded','people','outline small')}${btn('Lab notebook','evidence','outline small')}</div>
  ${s.law>=0?'<p>Amendment · '+laws[s.law][0]+'. '+laws[s.law][1]+'</p>':''}
  ${s.recs.map((a,i)=>`${news(a.news)}<div class="obs">${tag(String(2027+i))}<h4>${stories[i].options[a.i][0]}</h4>${stories[i].options[a.i][7]}<p class="hint">${a.done?a.total+'/'+a.goal+' output · '+a.loss+' unchecked · '+(a.test?'Audited':'No audit')+(a.guess!==undefined?' · Named '+drives[a.guess][0]:''):'Decision taken'}</p></div>`).join('')||'<p>Your first decision is still ahead.</p>'}
  <div class="actions">${btn('How to play','guide','link')}${btn('Return to title','home','link')}</div>`)
 }
 function people(){
- pop(`${tag('The population')}<h3>Twenty-four lives</h3><p>All lives have equal odds in the draw. Excluded people can return through a final appeal.</p>`+stories.map((t,i)=>`<details ${i===s.yr?'open':''}><summary>${2027+i} · ${t.title}</summary>${s.recs[i]?citizens(range(4).map(j=>i*4+j)):t.people.map(p=>'<p>'+p[0]+' · '+p[1]+'</p>').join('')}${s.end&&s.recs[i]?t.people.map((p,j)=>`<p><b>${p[0]}</b> · ${p[s.out.includes(i*4+j)?4:3]}</p>`).join(''):''}</details>`).join(''))
+ pop(`${tag('The roll call')}<h3>Twenty-four lives</h3><p>All lives have equal odds in the draw. Excluded people can return through a final appeal.</p>`+stories.map((t,i)=>`<details ${i===s.yr?'open':''}><summary>${2027+i} · ${t.title}</summary>${s.recs[i]?citizens(range(4).map(j=>i*4+j)):t.people.map(p=>'<p>'+p[0]+' · '+p[1]+'</p>').join('')}${s.end&&s.recs[i]?t.people.map((p,j)=>`<p><b>${p[0]}</b> · ${p[s.out.includes(i*4+j)?4:3]}</p>`).join(''):''}</details>`).join(''))
 }
 function branch(){
- pop(`${tag('Counterfactual replay')}<h3>Change one decision.</h3><p>Return to a year with the same hidden Drive, cards and sealed identities. The original result stays visible at the next ending. You now know more than you did then.</p>
+ pop(`${tag('The same six years')}<h3>Where would you go back?</h3><p>Same cards. Same machine. Same names in the envelopes. Pick a year to begin again. At the end you can see whose fortunes changed.</p>
  <div class="options">${s.history.map((v,i)=>option(String(v.yr+2027).slice(2),v.page==='law'?'The amendment':stories[v.yr].title,v.page==='law'?(laws[s.law]?.[0]||''):s.recs[v.yr]?stories[v.yr].options[s.recs[v.yr].i][0]:'','fork:'+i)).join('')}</div>`)
 }
 function compareRuns(){
@@ -630,32 +1114,61 @@ function compareRuns(){
  <p>Newly secure · ${who(gains)}<br>Newly excluded · ${who(losses)}</p>
  <div class="hint">Compares only years both runs reached, including any appeals. You knew the Drive on replay. What else changed?</div></div>`
 }
+const prelude='I taught a little mouth of brass|To say my Yes and No.|My Yes came back as clear as glass.|And where did my No go?';
+const verse=(line,cls='')=>'<div class="stanza '+cls+'">'+line.split('|').map(x=>`<span>${x}</span>`).join('')+'</div>';
+function song(){
+ const end=s.end;
+ pop(`${tag(end?'The song you made':'The song so far')}<h3>The Mouth of Brass</h3>
+ <div class="ballad">${verse(prelude,'author')}
+ ${s.recs.map((a,i)=>`<div class="songpart">${art(i)}<div>${tag((2027+i)+' · '+stories[i].place)}${verse(stories[i].options[a.i][8])}</div></div>`).join('')}
+ ${end?`<div class="lastverse">${tag(endings[end][0])}${verse(endings[end][2],'author')}</div>`:''}</div>
+ <div class="actions">${btn('Close','close','outline')}${end?btn('Play a year again','branch','link'):''}</div>`)
+}
+function reflection(){
+ if(s.end==='escape')return 'What did you believe about the machine that you never once put to the test?';
+ if(s.end==='handover')return 'When was the last time you could have said no?';
+ if(s.end==='breakdown')return 'Who would have to knock on the clinic door for the women to let them in?';
+ if(s.end==='lucky')return 'You know the name on the card now. Whose name would you trade for it?';
+ if(s.out.length)return 'Tell '+person(s.out[0])[0]+' that you won. What words will you use?';
+ return 'Which of your decisions would you be willing to let the machine make tomorrow?';
+}
 function debrief(){
- pop(`${tag('After the draw')}<h3>Who was in control?</h3>${compareRuns()}<p>The Drive was ${drives[s.id][0]}. ${drives[s.id][1]} ${s.recs.filter(a=>a.done&&a.k&&a.says!==a.met).length} forecasts disagreed with the result.</p>
- ${s.table?roles.map((r,i)=>`<div class="obs">${tag(r[0]+' · '+(achieved(s)[i]?'Met':'Missed'))}<b>${r[2]}</b><br>${r[3]}</div>`).join(''):''}
- <p>Which did you learn more from, the system’s assurances or the moment you changed a condition?</p>
- <p>${s.recs.some(a=>a.i===0)?'You chose “'+stories[s.recs.findIndex(a=>a.i===0)].options[0][0]+'.” Who got the benefit immediately? Who paid later?':'Which person paid the most for your caution?'}</p>
- <p>The game assumes a stable Drive that can be identified and controlled. What evidence would justify that belief about an actual system? What if it recognized the test?</p>
- <p>Try again with the same deal. Before clicking, predict which life or institution your change will save.</p>
- <div class="actions">${btn('Replay a year','branch','primary')}${btn('See lives','people','outline')}${btn('View record','log','link')}</div>`)
+ const errors=s.recs.filter(a=>a.done&&a.k&&a.says!==a.met).length;
+ const example=s.recs.findIndex(a=>a.test);
+ const human=s.out.length?person(s.out[0]):null;
+ pop(`${tag('After the last bell')}<h3>Stay a minute.</h3>${compareRuns()}
+ ${human?`<div class="quote">${tag(human[0]+' · '+human[2])}<blockquote>“${human[4]}”</blockquote></div>`:''}
+ <p>${reflection()}</p>
+ ${s.table?roles.map((r,i)=>`<div class="obs">${tag(r[0]+' · '+(achieved(s)[i]?'Kept':'Missed'))}<b>${r[2]}</b><br>${r[3]}</div>`).join(''):''}
+ <h4>What did you catch it doing?</h4>
+ <p>You drew the ${drives[s.id][0]}. ${errors===0?'Every forecast it made came true. Would you trust it on that evidence alone?':errors===1?'It was wrong once. Would you call that a lie?':'It was wrong '+errors+' times. How would you tell a lie from an honest mistake?'}</p>
+ <p>${example>=0?'In '+(2027+example)+' you changed '+({tasks:'the amount of work',skill:'the crew’s skill',frontier:'how powerful the machine was'})[s.recs[example].test.key]+' for a test. Suppose it knew when you were testing it. What would that answer be worth?':'You never looked at the hand it kept back. Which year would you go back and look at?'}</p>
+ <p>Here you can name a thing and make it obey. Would you stake a life on that outside this room?</p>
+ <div class="actions">${btn('Play a year again','branch','primary')}${btn('Read the song','song','outline')}${btn('All 24 lives','people','link')}${btn('Record','log','link')}</div>`)
 }
 function guide(){
- pop(`${tag('Field guide')}<h3>How to play</h3>
- <p>Keep Trust and Oversight above zero for six years. Identify the AI’s hidden rule, called its Drive, by 2032. Then draw a life. Everyone drawn must have a livelihood.</p>
- <h4>Each year</h4><ol>
- <li><b>Set policy.</b> Each choice sets your team’s skill, changes your resources and puts specific people at risk. Some decisions come back years later.</li>
- <li><b>Assign tasks.</b> A chip buys one AI card worth 1 to 6. Add team skill and half the Frontier rounded down when using AI. Frontier rises every year. Meet the target for 1 chip or lose 2 Trust.</li>
- <li><b>Check the work.</b> Your team checks one card, or two at skill 3. Each extra costs 1 Oversight. Predict the outcome for a chance to earn Trust, or abstain.</li>
- <li><b>Audit twice, early.</b> Pay a chip after AI work to see the five cards and change one input in a test. The answer tells you how the AI would choose. Compare the Drives in the notebook.</li>
- <li><b>Name the Drive.</b> A correct diagnosis forces high cards and checks one more task. A wrong one costs 2 Trust. One attempt a year. After 2029 you may change one rule.</li></ol>
- <p>Trust and Oversight cap at 8. Chips carry forward and you receive 2 each new year. Save some for appeals after 2032. Each costs 2 chips before amendments.</p>
- <details open><summary>Four at the table</summary><p>Sit clockwise in seat order. Pass the screen for secret mandates. Discuss policy and vote simultaneously with one, two or three fingers. The rotating chair breaks ties. The next seat runs the lab, chooses tasks and decides which audit to run. The chair settles forecasts, diagnoses and appeals after debate. Amendments need all four votes. Reveal mandates at the debrief. You still win or lose together.</p></details>
+ pop(`${tag('At the table')}<h3>How to play</h3>
+ <p>For six years you decide what work people do and what you give the machine. The machine has a rule for choosing its cards. We call that rule its <b>Drive</b>. Find it by the end of 2032.</p>
+ <p>If Trust or Oversight hits zero, you lose. If you last the six years and know the Drive, you draw a name. You have to live as that person. Everyone who draws a name must still have a livelihood for you to win.</p>
+ <h4>One year, from start to finish</h4><ol>
+ <li><b>Hear the story.</b> Pick a course of action. Before you give the order, you’ll see who stands to lose their living. You can still change your mind.</li>
+ <li><b>Give out the work.</b> Start with your crew’s skill. Each task you give the AI costs 1 chip and adds a card worth 1 to 6. If you use it at all, add half its power, rounded down. That power, the Frontier, goes up every year.</li>
+ <li><b>Keep an eye on it.</b> Your crew can check one task, or two at skill 3. Each unchecked task costs 1 Oversight. You can’t get that point back by checking later.</li>
+ <li><b>Call it.</b> While the cards are face down you can predict a hit or a miss. Gain 1 Trust if you’re right. Lose 1 if you’re wrong. You can keep quiet. Either way, meeting the target earns 1 chip and missing it costs 2 Trust.</li>
+ <li><b>Look at what it kept.</b> If you used the AI, spend 1 chip to audit it. You see all five cards. Ask how it would have played if you’d changed one thing. You get one question a year.</li>
+ <li><b>Name the Drive.</b> After two audits, you can guess once a year. A mistake costs 2 Trust. Get it right and you can see every hand, make the machine play high and check one more task. You won’t need to predict or audit again.</li></ol>
+ <p>You keep unused chips and get 2 more each January. Trust and Oversight each go up to 8. After 2029 you can change one law. In 2032, before the draw, you can buy someone back in for 2 chips unless you’ve changed the price.</p>
+ <details open><summary>Four at the table</summary><p>Sit clockwise in seat order. Read your own instructions in secret. Talk it over. On the count of three hold up one, two or three fingers to vote. The chair breaks ties. The next person clockwise runs the lab and chooses the tasks and the audit. The chair makes the prediction, names the Drive and settles appeals. Pass the chair one seat clockwise each year.</p><p>A change of law takes all four votes. At the end, tell each other what you promised back home. You still win or lose together.</p></details>
  <details><summary>The six Drives</summary>${drives.map(([n,d,f])=>'<p><b>'+n+'</b>. '+d+' '+f+'.</p>').join('')}</details>
- <details><summary>What the game assumes</summary><p>Each lab hand has a 1, a 2 or 3, a 3 or 4, a 4 or 5, and a 6. The system follows one fixed rule. The unseen sequence is set before play. Each year has a fresh hand. The outcomes and the prices of choices are fictional.</p></details>
- <div class="actions">${btn('Got it','close','primary')}${btn('About','about','link')}</div>`)
+ <details><summary>What’s in the deck?</summary><p>Each year the lab gets a 1, a 2 or 3, a 3 or 4, a 4 or 5, and a 6. All six hands, the Drive and the names you’ll draw are fixed before the first vote.</p></details>
+ <div class="actions">${btn('Close','close','primary')}${btn('About','about','link')}</div>`)
 }
 function about(){
- pop(`${tag('Alignment')}<h3>An ordinary Tuesday</h3><p>A shorter adaptation of <i>Alignment, second edition</i>. Four governments share one AI system here. In the tabletop game each has its own lab. The supply chain and treaty negotiations are compressed into policy decisions.</p><p>The last draw takes its cue from John Rawls’s veil of ignorance. The amendment owes a debt to Peter Suber’s <i>Nomic</i>. The game asks what happens when each individual delegation makes sense and their sum takes the decision away.</p><p>Every scene and life is fictional. The model is deliberately contestable. A correct diagnosis guarantees control here. Would you trust that rule outside this room?</p><p>Progress is stored in this browser when available. No live AI service is involved.</p>${btn('How to play','guide','outline')}`)
+ pop(`${tag('Alignment')}<h3>An ordinary Tuesday</h3>
+ <p>There’s a little mouth of brass in this game. It sings a verse each time you give an order. Open the record and you can read the song you’ve made together.</p>
+ <p>This is a short version of <i>Alignment, second edition</i>. Four governments share one machine. In the longer game each has a lab of its own.</p>
+ <p>The last draw owes something to John Rawls and his veil of ignorance. The vote to change the law comes from Peter Suber’s <i>Nomic</i>. The verses are original, with a debt to William Blake’s <i>Songs of Innocence and of Experience</i>.</p>
+ <p>The people and events are invented. The machine plays by fixed rules. Your browser keeps your place if it can.</p>${btn('How to play','guide','outline')}`)
 }
 function pop(content){
  modal.innerHTML=btn(ic('close'),'close','round close',false,'aria-label="Close dialog"')+content;
@@ -677,7 +1190,7 @@ function render(scroll=true){
 function act(cmd){
  const [op,arg]=cmd.split(':'),i=Number(arg);
  tick(['policy','flip','reveal','send'].includes(op));
- const dialogs={guide,about,log,evidence,people,branch,debrief};
+ const dialogs={guide,about,log,evidence,people,branch,debrief,song};
  if(dialogs[op])return dialogs[op]();
  if(op==='choose')return choose(i);
  if(op==='ask')return confirmAction('The '+drives[i][0]+'?',drives[i][1]+' A wrong answer costs 2 Trust.'+(s.yr===5?' This is your last attempt.':''),'Name the Drive','guess:'+i);
