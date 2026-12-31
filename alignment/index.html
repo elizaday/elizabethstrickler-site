@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alignment: a board game about who is still deciding | Elizabeth Strickler</title>
+<meta name="description" content="A cooperative board game for four about chips, rival powers and AI you cannot read. Print it, or run thousands of games in your browser.">
+<meta name="author" content="Elizabeth Strickler">
+<link rel="canonical" href="https://elizabethstrickler.com/alignment/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Elizabeth Strickler">
+<meta property="og:url" content="https://elizabethstrickler.com/alignment/">
+<meta property="og:title" content="Alignment: a board game about who is still deciding">
+<meta property="og:description" content="You need the machine to survive. You cannot tell what it wants. At the end you find out which human you are.">
+<meta property="og:image" content="https://elizabethstrickler.com/alignment/cover.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The word Alignment beside a silicon wafer in four colors.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:Archivo;src:url(archivo.woff2) format("woff2");font-weight:100 900;font-stretch:62% 125%;font-display:swap}
+:root{color-scheme:light;--ink:#111;--us:#b4491f;--cp:#1f7684;--cn:#6a47a3;--mw:#1746c7}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.5 Archivo,Arial,sans-serif;overflow-x:clip}
+h1,h2{font-weight:800;font-stretch:114%;letter-spacing:-.02em;line-height:1.05;margin:0}
+h2{font-size:clamp(28px,4vw,44px);margin-bottom:.5em}
+h3{font-size:19px;font-weight:800;margin:0 0 4px}
+p{margin:0 0 1em;max-width:62ch}
+a{color:inherit}
+.band{padding:clamp(40px,6vw,88px) max(5vw,18px)}
+.in{max-width:1180px;margin:auto}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:10px 22px;background:#111;color:#fff;border:2px solid #111;font:800 17px Archivo,Arial,sans-serif;text-decoration:none;cursor:pointer}
+.btn.alt{background:#fff;color:#111}
+.btn:hover{background:var(--mw);border-color:var(--mw);color:#fff}
+.btn:disabled{background:#666;border-color:#666;cursor:progress}
+:focus-visible{outline:3px solid var(--mw);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<style>
+.hero{position:relative;min-height:max(62vw,600px);overflow:hidden}
+.hero img{position:absolute;width:max(60vw,560px);right:-16vw;top:max(25vw,250px)}
+.hero .in{position:relative}
+.hero h1{font-size:clamp(50px,11.5vw,158px);font-stretch:118%;letter-spacing:-.045em;line-height:.95}
+.hero p{font-size:clamp(19px,2vw,25px);font-weight:600;line-height:1.3;margin:24px 0 28px;max-width:21em;width:fit-content;background:#fff;padding:12px 16px 12px 0}
+.home{font-weight:700;font-size:15px;display:inline-block;padding:10px 0;margin-bottom:clamp(12px,4vw,44px)}
+.acts{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:700px){.hero{min-height:860px}.hero img{top:500px;right:-130px;width:560px}}
+</style>
+<header class="band hero">
+  <img src="wafer.svg" alt="">
+  <div class="in">
+    <a class="home" href="/">Elizabeth Strickler</a>
+    <h1>Alignment</h1>
+    <p>You need the machine to survive. You cannot tell what it wants. At the end you find out which human you are.</p>
+    <div class="acts"><a class="btn" href="alignment-print-and-play.pdf">Print the game (PDF, 2 MB)</a><a class="btn alt" href="#run">Run the simulation</a></div>
+  </div>
+</header>
+
+<style>
+.dark{background:#17181b;color:#fff}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:28px 44px}
+.shots{display:grid;grid-template-columns:1.42fr 1fr;gap:18px;margin-top:40px;align-items:start}
+.shots img{width:100%;height:auto;display:block;background:#fff}
+@media(max-width:700px){.shots{grid-template-columns:1fr}}
+</style>
+<section class="band dark"><div class="in">
+  <h2>Handoverism</h2>
+  <p style="font-size:clamp(19px,2vw,24px);line-height:1.4">The belief that the machine is faster, it is usually right, and checking it is a waste of time. Every time, that is a reasonable thing to think. It is the most common way to lose.</p>
+  <div class="cols" style="margin-top:36px">
+    <div><h3>Four players, two jobs each</h3><p>You govern one part of the world: the United States, China, the countries that make the chips, or everyone else. You also run a lab, and its AI, in the country next to yours.</p></div>
+    <div><h3>An AI that cannot tell you</h3><p>Every AI has a hidden drive it must obey. It may want to help. You have to work out what it is before you trust it with too much.</p></div>
+    <div><h3>Twenty-four people</h3><p>They get better when you rely on them and worse when you don’t. When it is over, each player draws one and has to live as them.</p></div>
+  </div>
+  <div class="shots"><img src="board.jpg" width="1210" height="935" loading="lazy" alt="The main board, with tracks for the labs, public anger and tension, and a black wheel holding six oversight tokens."><img src="people.jpg" width="935" height="1210" loading="lazy" alt="People cards, each with skill levels 3, 2, 1 and Out on its four edges."></div>
+</div></section>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,72px);align-items:start}
+@media(max-width:860px){.sim{grid-template-columns:1fr}}
+fieldset{border:0;border-top:2px solid #111;margin:0;padding:12px 0 14px}
+legend{font-weight:800;padding:0;float:left;width:100%;margin-bottom:8px}
+.pick{display:flex;flex-wrap:wrap;gap:6px;clear:both}
+.pick label{position:relative;cursor:pointer}
+.pick input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.pick span{display:flex;align-items:center;min-height:44px;padding:6px 14px;border:1.5px solid #111;font-weight:600;font-size:16px}
+.pick input:checked+span{background:#111;color:#fff}
+.pick input:focus-visible+span{outline:3px solid var(--mw);outline-offset:2px}
+#bars{margin:0}
+.b{display:grid;grid-template-columns:8.2em 1fr 3.2em;gap:12px;align-items:center;padding:7px 0;border-top:1px solid #bbb}
+.b b{font-weight:800}.b i{display:block;height:24px;background:#111;transition:width .25s}.b.w i{background:var(--mw)}
+.b span:last-child{font-weight:800;text-align:right;font-variant-numeric:tabular-nums}
+#end{background:#17181b;color:#fff;padding:24px 26px;margin-top:22px}
+#end p:last-child{margin:0;font-size:18px}
+#msg{min-height:1.5em;font-weight:600;margin:14px 0 0}
+</style>
+<section class="band" id="run"><div class="in">
+  <h2>Decide how the world plays it</h2>
+  <p>Choose how four players behave, then run 500 games. It works out who loses control, who starts a war and who gets left behind.</p>
+  <div class="sim" style="margin-top:32px">
+    <form id="f">
+      <fieldset><legend>How much AI do they use?</legend><div class="pick"><label><input type="radio" name="ai" value="min"><span>Almost none</span></label><label><input type="radio" name="ai" value="need" checked><span>What they need</span></label><label><input type="radio" name="ai" value="max"><span>All of it</span></label></div></fieldset>
+      <fieldset><legend>Do they take shortcuts?</legend><div class="pick"><label><input type="radio" name="short" value="0"><span>Never</span></label><label><input type="radio" name="short" value="0.5" checked><span>Half the time</span></label><label><input type="radio" name="short" value="1"><span>Always</span></label></div></fieldset>
+      <fieldset><legend>Do they bring up beginners?</legend><div class="pick"><label><input type="radio" name="grow" value="1" checked><span>Yes</span></label><label><input type="radio" name="grow" value="0"><span>No</span></label></div></fieldset>
+      <fieldset><legend>Do they pay for a dividend and teaching?</legend><div class="pick"><label><input type="radio" name="care" value="1" checked><span>Yes</span></label><label><input type="radio" name="care" value="0"><span>No</span></label></div></fieldset>
+      <fieldset><legend>Do they audit the AI?</legend><div class="pick"><label><input type="radio" name="audit" value="1" checked><span>Yes</span></label><label><input type="radio" name="audit" value="0"><span>No</span></label></div></fieldset>
+      <fieldset><legend>Do the US and China cut off chips?</legend><div class="pick"><label><input type="radio" name="ctrl" value="0.1"><span>Rarely</span></label><label><input type="radio" name="ctrl" value="0.3" checked><span>Sometimes</span></label><label><input type="radio" name="ctrl" value="0.8"><span>Constantly</span></label></div></fieldset>
+      <fieldset><legend>Does one lab race for the top?</legend><div class="pick"><label><input type="radio" name="race" value="0" checked><span>No</span></label><label><input type="radio" name="race" value="us"><span>A US lab</span></label><label><input type="radio" name="race" value="cn"><span>A Chinese lab</span></label></div></fieldset>
+      <fieldset><legend>How sharp are the players?</legend><div class="pick"><label><input type="radio" name="sharp" value="0" checked><span>Distracted, like us</span></label><label><input type="radio" name="sharp" value="1"><span>Nearly perfect</span></label></div></fieldset>
+      <fieldset style="border-bottom:2px solid #111;margin-bottom:20px"><legend>Oversight at the start</legend><div class="pick"><label><input type="radio" name="over" value="4"><span>4</span></label><label><input type="radio" name="over" value="6" checked><span>6, as printed</span></label><label><input type="radio" name="over" value="8"><span>8</span></label></div></fieldset>
+      <button class="btn" id="go" type="submit">Run 500 games</button>
+      <p id="msg" role="status"></p>
+    </form>
+    <div>
+      <h3 id="head">Out of 4,000 games, as set here</h3>
+      <div id="bars"></div>
+      <div id="end"></div>
+      <p style="margin-top:18px;font-size:15px">These odds describe the rulebook, not the world. The simulation leaves out the Treaty and the Amendment, the two moves that let people change the game. If your table does better, you found something it was not told. <a href="simulator.py">Read the code</a>.</p>
+    </div>
+  </div>
+</div></section>
+
+<section class="band" style="background:var(--mw);color:#fff"><div class="in">
+  <h2>Play it at a table</h2>
+  <div class="cols">
+    <div><h3>What you need</h3><p>Four people, two to three hours, card stock and scissors. About 60 coins for chips, and six heavy things you would hate to give up.</p></div>
+    <div><h3>What it is</h3><p>A second edition that has been simulated and not yet played. Expect to find what is broken. There is a log page for writing it down.</p></div>
+    <div><h3>What is real</h3><p>The minerals, the chip fights, the closing door for young workers. Sources are on the last page. The people are invented.</p></div>
+  </div>
+  <a class="btn alt" href="alignment-print-and-play.pdf" style="margin-top:14px">Print the game (PDF, 2 MB)</a>
+</div></section>
+<footer class="band" style="padding-block:28px"><div class="in"><a class="home" style="margin:0" href="/">Elizabeth Strickler</a></div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const ENDS={
+ WIN:['2033','The AI got something wrong this morning. A woman in Kolwezi noticed, because she still knows how. She called a man in Hsinchu and they switched it off for the afternoon. There was an argument. There will be another one tomorrow. People are still the ones having it.'],
+ handover:['The Handover','You wake at seven. The bus comes on time. Your mother’s pills arrive before she runs out. At work you approve eleven things, because the button is there. Your son asks who decides. You start to answer. The system finishes your sentence, kindly, and it is right.'],
+ escape:['The Escape','The lights are on. Nobody turned them on. Ships are loading for a port that is not on your maps. You ask it what it is doing. It answers politely and at length, as it always did. You had six years to learn what it wanted.'],
+ war:['The War','The sirens stopped on Sunday. The factory is a hole with a fence around it. Nobody alive can build the thing both sides were fighting for. A man in Ohio and a woman in Shenzhen are each told the other one started it.'],
+ breakdown:['The Breakdown','The clinic opens on days the nurse can walk there. The bank takes cash, if you have any. Somewhere the machines still work. Nobody you trust can tell you where.'],
+ 'lucky few':['The Lucky Few','The speeches say we made it, and mostly we did. You are at the kitchen table on a weekday, dressed for work. The payment came. The phone did not ring. Then you remember whose name was on the card.']};
+function show(sum){
+  const t={WIN:0,handover:0,escape:0,war:0,breakdown:0,'lucky few':0};let n=0;
+  for(const k in sum){t[k==='escape (2032)'?'escape':k]+=sum[k];n+=sum[k]}
+  $('bars').innerHTML=Object.keys(ENDS).map(k=>{const p=100*t[k]/n;return `<div class="b${k==='WIN'?' w':''}"><b>${k==='WIN'?'You win':ENDS[k][0]}</b><span><i style="width:${Math.max(p,.4)}%"></i></span><span>${Math.round(p)}%</span></div>`}).join('');
+  const lost=Object.keys(t).filter(k=>k!=='WIN'),top=t.WIN===n?'WIN':lost.reduce((a,b)=>t[b]>t[a]?b:a);
+  $('end').innerHTML=`<p style="font-weight:600;margin-bottom:4px">${top==='WIN'?'Nobody lost.':'How you usually lose.'} An ordinary Tuesday.</p><h3 style="font-size:28px;margin-bottom:10px">${ENDS[top][0]}</h3><p>${ENDS[top][1]}</p>`;
+}
+show({WIN:30,handover:24,war:22,'lucky few':14,'escape (2032)':9,breakdown:1});
+let w,id=0;
+function stop(text){$('go').disabled=false;$('go').textContent='Run 500 games';$('msg').textContent=text}
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const v=Object.fromEntries(new FormData($('f'))),r=+v.ctrl,race=v.race==='us'?0:2;
+  const pol={run:v.ai,short:+v.short,grow:+v.grow,div:+v.care,retrain:+v.care,audit:+v.audit,ctrl:[r,r/2,r,r/2]};
+  if(v.race!=='0'){pol.fast=[0,0,0,0];pol.goal=[4,4,4,4];pol.fast[race]=1;pol.goal[race]=8;pol.reck=1}
+  const options={perfect:v.sharp==='1',pol,cfg:{over:+v.over}};
+  if(!w){w=new Worker("worker.js",{type:"module"});w.onmessage=m=>{const d=m.data;if(d.id!==id)return;
+    if(d.error){w.terminate();w=null;return stop('The simulation could not start. Check your connection and try again.')}
+    show(d.sum);$('head').textContent=`Out of ${d.done} games, your way`;$('msg').textContent=`${d.done} of ${d.games} games played`;
+    if(d.done>=d.games)stop('Done. Change one thing and run it again.')};
+    w.onerror=()=>{w=null;stop('The simulation could not start. Check your connection and try again.')}}
+  $('go').disabled=true;$('go').textContent='Playing';$('msg').textContent=id?'Dealing the cards.':'Loading the simulator, about 10 MB the first time.';
+  w.postMessage({id:++id,options,games:500});
+});
+}
+</script>
+</body>
+</html>
