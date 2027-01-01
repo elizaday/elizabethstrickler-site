@@ -1,0 +1,4532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HANDOVER // Who Is Still Deciding?</title>
+<meta name="description" content="A Swiss brutalist control-room strategy game (2027-2032) based on Alignment (second edition) and Dario Amodei's 60 Minutes interview.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400;1,6..72,500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0c0d0f;
+    --panel: #131519;
+    --panel-raised: #1a1d23;
+    --panel-inset: #090a0c;
+    --rag: #eae5d9;
+    --rag-dim: #d6cfc0;
+    --rag-ink: #16171a;
+    --copper: #c87d55;
+    --copper-dim: #7c4d34;
+    --brass: #d4af37;
+    --brass-dim: #8a7022;
+    --vermilion: #e03c1f;
+    --vermilion-glow: rgba(224, 60, 31, 0.35);
+    --line: #2a2e36;
+    --line-strong: #3e4450;
+    --muted: #8c919b;
+    --text: #e6e2d8;
+    --green: #69a87a;
+
+    --font-sans: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-serif: 'Newsreader', Georgia, serif;
+    --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background-color: var(--black);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Subtle control-room blueprint grid */
+  body {
+    background-image:
+      linear-gradient(to right, rgba(200, 125, 85, 0.04) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(200, 125, 85, 0.04) 1px, transparent 1px);
+    background-size: 32px 32px;
+  }
+
+  ::selection { background: var(--copper); color: var(--black); }
+
+  button {
+    font-family: var(--font-mono);
+    cursor: pointer;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-raised);
+    color: var(--text);
+    transition: background 0.14s, border-color 0.14s, transform 0.08s, color 0.14s;
+  }
+  button:hover:not(:disabled) { border-color: var(--copper); background: #22262e; }
+  button:active:not(:disabled) { transform: translateY(1px); }
+  button:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  .mono { font-family: var(--font-mono); }
+  .serif { font-family: var(--font-serif); }
+
+  /* =========================================================
+     TOP INSTRUMENTATION HEADER & MISREGISTERED WORDMARK
+     ========================================================= */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    background: rgba(12, 13, 15, 0.96);
+    border-bottom: 2px solid var(--copper);
+    backdrop-filter: blur(8px);
+    padding: 10px 18px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 16px;
+    align-items: center;
+  }
+
+  .brand-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding-right: 12px;
+    border-right: 1px solid var(--line);
+  }
+
+  /* Misregistered HANDOVER wordmark sliced horizontally by copper circuit trace */
+  .wordmark-wrap {
+    position: relative;
+    display: inline-block;
+    height: 34px;
+    width: 214px;
+    user-select: none;
+  }
+  .wordmark-layer {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 31px;
+    line-height: 34px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .wordmark-top {
+    color: var(--rag);
+    clip-path: inset(0 0 51% 0);
+    transform: translateX(-2px);
+  }
+  .wordmark-ghost {
+    color: rgba(224, 60, 31, 0.42);
+    clip-path: inset(0 0 51% 0);
+    transform: translate(1.5px, -0.5px);
+    pointer-events: none;
+  }
+  .wordmark-bottom {
+    color: var(--rag);
+    clip-path: inset(51% 0 0 0);
+    transform: translateX(3.5px);
+  }
+  .wordmark-trace {
+    position: absolute;
+    left: -6px;
+    right: -8px;
+    top: 50%;
+    height: 2px;
+    background: var(--copper);
+    transform: translateY(-50%);
+    box-shadow: 0 0 8px rgba(200, 125, 85, 0.75);
+    pointer-events: none;
+  }
+  .wordmark-trace::before,
+  .wordmark-trace::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--black);
+    border: 1.5px solid var(--copper);
+    transform: translateY(-50%);
+  }
+  .wordmark-trace::before { left: 0; }
+  .wordmark-trace::after { right: 0; background: var(--brass); border-color: var(--brass); }
+
+  .wordmark-sub {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--copper);
+  }
+
+  /* Timeline & Global Telemetry Strip */
+  .telemetry-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    justify-content: center;
+  }
+
+  .year-badge {
+    background: var(--rag);
+    color: var(--black);
+    padding: 5px 11px;
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 15px;
+    letter-spacing: 0.08em;
+    border: 1px solid var(--rag);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .year-badge span {
+    font-size: 10px;
+    font-weight: 600;
+    background: var(--black);
+    color: var(--brass);
+    padding: 2px 5px;
+    letter-spacing: 0.1em;
+  }
+
+  .beat-rail {
+    display: flex;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-inset);
+  }
+  .beat-pill {
+    padding: 6px 10px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+  }
+  .beat-pill:last-child { border-right: none; }
+  .beat-pill.done { color: var(--copper); background: rgba(200, 125, 85, 0.09); }
+  .beat-pill.active {
+    background: var(--copper);
+    color: var(--black);
+    font-weight: 700;
+  }
+
+  .metric-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border: 1px solid var(--line-strong);
+    background: var(--panel);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+  }
+  .metric-chip b { font-size: 13px; color: var(--rag); }
+  .metric-chip.danger { border-color: var(--vermilion); background: rgba(224, 60, 31, 0.14); }
+  .metric-chip.danger b { color: var(--vermilion); }
+  .metric-chip.treaty-on { border-color: var(--brass); background: rgba(212, 175, 55, 0.12); color: var(--brass); }
+
+  /* Right Header Controls + Brass Handover Bell */
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .bell-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 12px;
+    background: linear-gradient(180deg, #e7c962 0%, #c89f28 52%, #9a771a 100%);
+    color: #12100a;
+    border: 1px solid #f0d77b;
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.45), 0 2px 8px rgba(0,0,0,0.6);
+  }
+  .bell-btn:hover:not(:disabled) {
+    background: linear-gradient(180deg, #f2d878 0%, #d4af37 55%, #a8831f 100%);
+    border-color: #fff0b3;
+    color: #0c0d0f;
+  }
+  .bell-btn.ringing {
+    animation: bellShake 0.45s cubic-bezier(.36,.07,.19,.97) both;
+    box-shadow: 0 0 18px rgba(212, 175, 55, 0.85);
+  }
+  @keyframes bellShake {
+    10%, 90% { transform: translateX(-1px) rotate(-1.5deg); }
+    20%, 80% { transform: translateX(2px) rotate(1.5deg); }
+    30%, 50%, 70% { transform: translateX(-3px) rotate(-2deg); }
+    40%, 60% { transform: translateX(3px) rotate(2deg); }
+  }
+
+  .hdr-btn {
+    padding: 6px 9px;
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+  }
+
+  /* =========================================================
+     MAIN 3-COLUMN CONTROL ROOM LAYOUT
+     ========================================================= */
+  .console-grid {
+    max-width: 1580px;
+    margin: 0 auto;
+    padding: 14px 16px 28px;
+    display: grid;
+    grid-template-columns: 315px minmax(470px, 1fr) 390px;
+    gap: 14px;
+    align-items: start;
+  }
+
+  @media (max-width: 1260px) {
+    .console-grid { grid-template-columns: 290px 1fr; }
+    .col-right { grid-column: 1 / -1; }
+  }
+  @media (max-width: 860px) {
+    .topbar { grid-template-columns: 1fr; gap: 8px; }
+    .brand-block { border-right: none; padding-right: 0; }
+    .console-grid { grid-template-columns: 1fr; }
+  }
+
+  .module {
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    position: relative;
+    margin-bottom: 14px;
+  }
+  .module-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: #171a20;
+    border-bottom: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.13em;
+    text-transform: uppercase;
+    color: var(--copper);
+  }
+  .module-hdr .tag {
+    color: var(--muted);
+    font-size: 10px;
+  }
+  .module-body { padding: 12px; }
+
+  /* =========================================================
+     LEFT COLUMN: HARDWARE INSTRUMENTS
+     ========================================================= */
+  /* 6-Well Cast-Iron Oversight Dial */
+  .oversight-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .oversight-svg { width: 224px; height: 224px; display: block; }
+  .oversight-caption {
+    text-align: center;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .oversight-caption strong { color: var(--rag); }
+  .oversight-caption.crit strong { color: var(--vermilion); }
+
+  /* Frontier Track + Hinged Red Acrylic Circuit Breaker */
+  .frontier-container {
+    position: relative;
+    padding: 4px 0;
+  }
+  .frontier-row {
+    display: grid;
+    grid-template-columns: 78px 1fr 28px;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 7px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+  }
+  .frontier-label {
+    color: var(--rag);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .frontier-cells {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 2px;
+  }
+  .f-cell {
+    height: 16px;
+    background: var(--panel-inset);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8.5px;
+    color: #555b66;
+    position: relative;
+  }
+  .f-cell.filled { background: var(--copper-dim); border-color: var(--copper); color: var(--rag); }
+  .f-cell.current { background: var(--copper); border-color: var(--rag); color: var(--black); font-weight: 700; }
+  .f-cell.milestone { border-bottom: 2px solid var(--brass); }
+  .f-cell.escape-cell { border-color: var(--vermilion); color: var(--vermilion); }
+  .f-cell.current.escape-cell { background: var(--vermilion); color: var(--rag); }
+
+  .frontier-meta {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-top: 4px;
+    padding-top: 6px;
+    border-top: 1px dashed var(--line);
+  }
+
+  /* Hinged Red Acrylic Safety Guard */
+  .breaker-bay {
+    margin-top: 10px;
+    border: 1px solid var(--vermilion);
+    background: var(--panel-inset);
+    position: relative;
+    perspective: 700px;
+    overflow: visible;
+  }
+  .breaker-inner {
+    padding: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .breaker-info {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .breaker-info strong { color: var(--rag); display: block; font-size: 11px; margin-bottom: 2px; }
+  .breaker-switch-btn {
+    padding: 8px 10px;
+    background: var(--vermilion);
+    color: var(--rag);
+    border: 1px solid #ff7a61;
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.3);
+  }
+  .breaker-switch-btn:hover:not(:disabled) { background: #f24b2e; color: #fff; border-color: #fff; }
+  .breaker-switch-btn.engaged {
+    background: var(--brass);
+    color: var(--black);
+    border-color: var(--rag);
+  }
+
+  .acrylic-cover {
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(145deg, rgba(224, 60, 31, 0.56) 0%, rgba(160, 26, 12, 0.72) 55%, rgba(224, 60, 31, 0.45) 100%);
+    border: 2px solid rgba(255, 118, 92, 0.85);
+    backdrop-filter: blur(2px);
+    transform-origin: top center;
+    transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px 10px;
+    cursor: pointer;
+    z-index: 6;
+    box-shadow: inset 0 2px 10px rgba(255, 180, 160, 0.25), 0 4px 14px rgba(0, 0, 0, 0.65);
+  }
+  .acrylic-cover::before {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 16px;
+    right: 16px;
+    height: 3px;
+    background: repeating-linear-gradient(90deg, #2b2e35 0 10px, #686e7a 10px 14px);
+    border-radius: 1px;
+  }
+  .acrylic-cover.lifted {
+    transform: rotateX(118deg);
+    opacity: 0.28;
+    pointer-events: none;
+  }
+  .acrylic-title {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #fff3ef;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.85);
+    text-transform: uppercase;
+  }
+  .acrylic-hint {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: #ffd4c9;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .cover-close-link {
+    position: absolute;
+    top: -18px;
+    right: 4px;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--vermilion);
+    background: none;
+    border: none;
+    padding: 2px 4px;
+    text-decoration: underline;
+    z-index: 8;
+  }
+
+  /* RSI Loop Brass Rotary Dial */
+  .rsi-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .rsi-svg { width: 224px; height: 174px; display: block; cursor: pointer; }
+  .rsi-thresholds {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+  }
+  .rsi-rule {
+    padding: 4px 7px;
+    border: 1px solid var(--line);
+    background: var(--panel-inset);
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 6px;
+  }
+  .rsi-rule.active { border-color: var(--brass); color: var(--brass); background: rgba(212, 175, 55, 0.1); }
+  .rsi-rule.lockout.active { border-color: var(--vermilion); color: var(--vermilion); background: rgba(224, 60, 31, 0.14); font-weight: 600; }
+
+  /* =========================================================
+     CENTER COLUMN: BEAT STAGE, WAFER SVG, THE LAB TERMINAL
+     ========================================================= */
+  .stage-card {
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    margin-bottom: 14px;
+  }
+  .stage-header {
+    padding: 12px 16px;
+    background: linear-gradient(90deg, #191d24 0%, #131519 100%);
+    border-bottom: 1px solid var(--copper);
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .stage-title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 19px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--rag);
+  }
+  .stage-title span { color: var(--copper); margin-right: 8px; font-family: var(--font-mono); font-size: 13px; }
+  .stage-sub { font-family: var(--font-mono); font-size: 10.5px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em; }
+  .stage-body { padding: 16px; }
+
+  /* Cotton-rag Dossier / Fork Card inside Beat 1 */
+  .fork-dossier {
+    background: var(--rag);
+    color: var(--rag-ink);
+    padding: 16px 18px;
+    border: 1px solid #bdb5a4;
+    box-shadow: 4px 4px 0 rgba(200, 125, 85, 0.35);
+    margin-bottom: 14px;
+  }
+  .fork-kicker {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: #7c4225;
+    display: flex;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(22, 23, 26, 0.22);
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+  }
+  .fork-title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    margin-bottom: 8px;
+    color: var(--black);
+  }
+  .fork-prose {
+    font-family: var(--font-serif);
+    font-size: 16px;
+    line-height: 1.5;
+    color: #24262b;
+    margin-bottom: 12px;
+  }
+  .fork-pays {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #5c574d;
+    border-top: 1px dashed rgba(22,23,26,0.28);
+    padding-top: 8px;
+    margin-bottom: 14px;
+  }
+  .fork-choices {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 600px) { .fork-choices { grid-template-columns: 1fr; } }
+  .choice-btn {
+    text-align: left;
+    padding: 12px;
+    background: var(--black);
+    color: var(--rag);
+    border: 2px solid var(--black);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .choice-btn.shortcut { border-color: var(--vermilion); }
+  .choice-btn.shortcut:hover:not(:disabled) { background: #261311; border-color: var(--vermilion); }
+  .choice-btn.principled { border-color: var(--copper); }
+  .choice-btn.principled:hover:not(:disabled) { background: #1e1b18; border-color: var(--brass); }
+  .choice-label { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; }
+  .choice-btn.shortcut .choice-label { color: #ff8c75; }
+  .choice-btn.principled .choice-label { color: var(--brass); }
+  .choice-effect { font-size: 11px; color: var(--muted); line-height: 1.35; }
+
+  /* Armed Trouble Card */
+  .trouble-card {
+    background: #1a1212;
+    border: 2px solid var(--vermilion);
+    padding: 14px 16px;
+    margin-bottom: 12px;
+  }
+  .trouble-card.warning { background: #1a1711; border-color: var(--brass); }
+  .trouble-card.quiet { background: #131915; border-color: var(--green); }
+  .trouble-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+  .trouble-title {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--rag);
+    margin-bottom: 6px;
+  }
+  .trouble-desc {
+    font-family: var(--font-serif);
+    font-size: 15px;
+    color: #d7d2c6;
+    margin-bottom: 12px;
+  }
+
+  /* Wafer SVG Stage */
+  .wafer-layout {
+    display: grid;
+    grid-template-columns: 270px 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  @media (max-width: 720px) { .wafer-layout { grid-template-columns: 1fr; } }
+  .wafer-svg { width: 100%; max-width: 270px; height: auto; display: block; margin: 0 auto; }
+
+  .supply-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    align-items: center;
+    padding: 8px 10px;
+    border: 1px solid var(--line);
+    background: var(--panel-inset);
+    margin-bottom: 7px;
+  }
+  .supply-seat-name { font-weight: 600; font-size: 13px; color: var(--rag); }
+  .supply-seat-link { font-family: var(--font-mono); font-size: 10px; color: var(--copper); text-transform: uppercase; }
+  .stance-toggle {
+    display: inline-flex;
+    border: 1px solid var(--line-strong);
+  }
+  .stance-toggle button {
+    border: none;
+    padding: 5px 9px;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    background: transparent;
+  }
+  .stance-toggle button.sel-open { background: var(--green); color: var(--black); font-weight: 700; }
+  .stance-toggle button.sel-ctrl { background: var(--vermilion); color: var(--rag); font-weight: 700; }
+
+  /* Beat 3: Work & THE LAB Terminal */
+  .work-seats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .work-seat-pill {
+    padding: 6px 8px;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-align: left;
+    border: 1px solid var(--line-strong);
+    background: var(--panel-inset);
+  }
+  .work-seat-pill.active { border-color: var(--copper); background: rgba(200, 125, 85, 0.14); }
+  .work-seat-pill.done { border-color: var(--green); color: var(--green); }
+  .work-seat-pill b { display: block; font-size: 11px; color: var(--rag); }
+
+  .lab-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .lab-box {
+    background: var(--panel-inset);
+    border: 1px solid var(--line);
+    padding: 10px;
+  }
+  .lab-box-title {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+  }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sm-btn {
+    padding: 6px 9px;
+    font-size: 10.5px;
+    letter-spacing: 0.05em;
+  }
+  .sm-btn.brass { border-color: var(--brass); color: var(--brass); }
+  .sm-btn.brass:hover:not(:disabled) { background: var(--brass); color: var(--black); }
+  .sm-btn.copper { border-color: var(--copper); color: var(--copper); }
+  .sm-btn.copper:hover:not(:disabled) { background: var(--copper); color: var(--black); }
+  .sm-btn.vermilion { border-color: var(--vermilion); color: #ff8e78; }
+  .sm-btn.vermilion:hover:not(:disabled) { background: var(--vermilion); color: var(--rag); }
+  .sm-btn.primary { background: var(--copper); color: var(--black); border-color: var(--copper); font-weight: 700; }
+  .sm-btn.primary:hover:not(:disabled) { background: #dc9066; color: var(--black); }
+
+  /* Live THE LAB CRT Terminal */
+  .lab-terminal {
+    background: #070809;
+    border: 2px solid var(--copper-dim);
+    box-shadow: inset 0 0 28px rgba(0,0,0,0.85);
+    padding: 12px 14px;
+    font-family: var(--font-mono);
+    position: relative;
+    margin-top: 10px;
+  }
+  .lab-terminal::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      rgba(255, 255, 255, 0.025) 0px,
+      rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px,
+      transparent 3px
+    );
+    pointer-events: none;
+  }
+  .term-hdr {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10.5px;
+    color: var(--copper);
+    border-bottom: 1px solid #25282e;
+    padding-bottom: 6px;
+    margin-bottom: 10px;
+    letter-spacing: 0.12em;
+  }
+  .term-status-dot {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--brass);
+    margin-right: 6px;
+    box-shadow: 0 0 6px var(--brass);
+  }
+  .term-status-dot.understood { background: var(--green); box-shadow: 0 0 6px var(--green); }
+  .term-status-dot.drift { background: var(--vermilion); box-shadow: 0 0 6px var(--vermilion); }
+
+  .term-readout {
+    font-size: 11.5px;
+    line-height: 1.55;
+    color: #d7d3c8;
+    min-height: 82px;
+    margin-bottom: 10px;
+  }
+  .term-line { margin-bottom: 3px; }
+  .term-line .k { color: var(--muted); }
+  .term-line .v-brass { color: var(--brass); font-weight: 600; }
+  .term-line .v-red { color: var(--vermilion); font-weight: 600; }
+  .term-line .v-green { color: var(--green); font-weight: 600; }
+
+  .botanical-badge {
+    display: inline-block;
+    padding: 2px 6px;
+    margin: 2px 4px 2px 0;
+    font-size: 9.5px;
+    border: 1px solid var(--vermilion);
+    background: rgba(224, 60, 31, 0.14);
+    color: #ff9c88;
+    letter-spacing: 0.05em;
+  }
+
+  /* Instant Accept vs 3-Second Hold to Audit */
+  .decision-duel {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 10px;
+    position: relative;
+    z-index: 2;
+  }
+  .btn-accept-ai {
+    padding: 13px 12px;
+    background: var(--rag);
+    color: var(--black);
+    border: 2px solid var(--rag);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+  .btn-accept-ai:hover:not(:disabled) { background: #fff; border-color: var(--brass); color: var(--black); }
+  .btn-accept-ai small { display: block; font-weight: 400; font-size: 9.5px; color: #524f47; margin-top: 2px; }
+
+  .btn-hold-audit {
+    position: relative;
+    overflow: hidden;
+    padding: 13px 12px;
+    background: #171512;
+    color: var(--brass);
+    border: 2px solid var(--brass);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    text-align: center;
+    user-select: none;
+    touch-action: none;
+  }
+  .btn-hold-audit:hover:not(:disabled) { background: #211d15; border-color: #f3d46b; }
+  .btn-hold-audit.locked {
+    border-color: var(--vermilion);
+    color: var(--vermilion);
+    background: rgba(224, 60, 31, 0.12);
+    opacity: 0.85;
+  }
+  .btn-hold-audit small { display: block; font-weight: 400; font-size: 9.5px; color: var(--muted); margin-top: 2px; position: relative; z-index: 2; }
+  .btn-hold-audit .hold-label { position: relative; z-index: 2; }
+  .hold-fill {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 0%;
+    background: linear-gradient(90deg, rgba(212, 175, 55, 0.35), rgba(200, 125, 85, 0.65));
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* Drive Naming Grid */
+  .drive-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 5px;
+    margin-top: 8px;
+    position: relative;
+    z-index: 2;
+  }
+  .drive-chip {
+    padding: 6px 6px;
+    font-size: 10px;
+    text-align: left;
+    background: #101216;
+    border: 1px solid var(--line-strong);
+  }
+  .drive-chip.eliminated { opacity: 0.32; text-decoration: line-through; }
+  .drive-chip b { display: block; color: var(--brass); font-size: 10.5px; }
+  .drive-chip span { color: var(--muted); font-size: 9px; line-height: 1.25; display: block; }
+
+  /* Uplift Cards (Frontier 4 & 6) */
+  .uplift-strip {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .uplift-card {
+    background: linear-gradient(135deg, #171d1b 0%, #101417 100%);
+    border: 1px solid var(--brass-dim);
+    padding: 9px 10px;
+    font-family: var(--font-mono);
+  }
+  .uplift-card.unlocked { border-color: var(--brass); box-shadow: 0 0 12px rgba(212, 175, 55, 0.14); }
+  .uplift-card.claimed { opacity: 0.5; border-style: dashed; }
+  .uplift-kicker { font-size: 9px; color: var(--brass); letter-spacing: 0.12em; text-transform: uppercase; }
+  .uplift-title { font-family: var(--font-sans); font-weight: 700; font-size: 13px; color: var(--rag); margin: 2px 0 4px; }
+  .uplift-desc { font-family: var(--font-serif); font-size: 12.5px; color: #c7c3b8; line-height: 1.35; margin-bottom: 7px; }
+
+  /* Control Room Event Tape */
+  .tape-log {
+    max-height: 175px;
+    overflow-y: auto;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.5;
+    padding: 10px 12px;
+    background: var(--panel-inset);
+  }
+  .tape-entry {
+    padding: 3px 0;
+    border-bottom: 1px dotted #1f232a;
+    display: grid;
+    grid-template-columns: 56px 1fr;
+    gap: 8px;
+  }
+  .tape-entry .ts { color: var(--copper-dim); }
+  .tape-entry.warn .msg { color: var(--brass); }
+  .tape-entry.alert .msg { color: var(--vermilion); font-weight: 600; }
+  .tape-entry.good .msg { color: var(--green); }
+
+  /* =========================================================
+     RIGHT COLUMN: 4 GEOPOLITICAL SEATS & COTTON-RAG WORKERS
+     ========================================================= */
+  .seat-tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 5px;
+    margin-bottom: 10px;
+  }
+  .seat-tab {
+    padding: 8px 9px;
+    text-align: left;
+    background: var(--panel-inset);
+    border: 1px solid var(--line-strong);
+    position: relative;
+  }
+  .seat-tab.active {
+    border-color: var(--copper);
+    background: #1c1816;
+    box-shadow: inset 3px 0 0 var(--copper);
+  }
+  .seat-tab-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 12.5px;
+    color: var(--rag);
+  }
+  .seat-tab-meta {
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    color: var(--muted);
+    margin-top: 3px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .seat-tab-meta .ang-hi { color: var(--vermilion); font-weight: 700; }
+  .seat-tab-meta .chips-b { color: var(--brass); font-weight: 700; }
+
+  .seat-stats-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .stat-box {
+    background: var(--panel-inset);
+    border: 1px solid var(--line);
+    padding: 6px 7px;
+    text-align: center;
+    font-family: var(--font-mono);
+  }
+  .stat-box small { display: block; font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
+  .stat-box strong { font-size: 16px; color: var(--rag); }
+  .stat-box.brass strong { color: var(--brass); }
+  .stat-box.red strong { color: var(--vermilion); }
+
+  .mandate-bar {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    padding: 6px 9px;
+    border: 1px dashed var(--line-strong);
+    background: #101216;
+    color: var(--muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .mandate-bar b { color: var(--copper); }
+
+  /* 24 Named Human Workers on Unbleached Cotton-Rag Cards + Vellum Atrophy */
+  .workers-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+  .worker-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--rag);
+    color: var(--rag-ink);
+    border: 1.5px solid #bfb8a7;
+    padding: 9px 10px 10px;
+    cursor: pointer;
+    transition: transform 0.12s, border-color 0.14s, box-shadow 0.14s;
+    min-height: 112px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .worker-card:hover { transform: translateY(-1px); border-color: var(--copper); }
+  .worker-card.selected {
+    border: 2px solid var(--copper);
+    box-shadow: 0 0 0 2px rgba(200, 125, 85, 0.45), inset 0 0 0 1px var(--copper);
+  }
+  .worker-card.hired {
+    background: #dcd6c7;
+    border-style: dashed;
+    border-color: var(--brass-dim);
+  }
+  .worker-card.refuser { border-top: 3px solid var(--black); }
+
+  .worker-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 4px;
+    position: relative;
+    z-index: 1;
+  }
+  .worker-name {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 14.5px;
+    line-height: 1.1;
+    color: var(--black);
+  }
+  .worker-skill-badge {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    padding: 1px 5px;
+    background: var(--black);
+    color: var(--rag);
+    flex-shrink: 0;
+  }
+  .worker-skill-badge.s3 { background: var(--copper); color: var(--black); }
+  .worker-skill-badge.s0 { background: var(--vermilion); color: var(--rag); }
+
+  .worker-role {
+    font-family: var(--font-serif);
+    font-size: 12px;
+    line-height: 1.25;
+    color: #393a3f;
+    margin: 4px 0 6px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .worker-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #5e5a50;
+    border-top: 1px solid rgba(22, 23, 26, 0.16);
+    padding-top: 4px;
+    position: relative;
+    z-index: 1;
+  }
+  .refuser-pill {
+    background: var(--black);
+    color: var(--brass);
+    padding: 1px 4px;
+    font-weight: 700;
+  }
+  .hired-pill {
+    background: var(--brass-dim);
+    color: #fff;
+    padding: 1px 4px;
+    font-weight: 700;
+  }
+
+  /* Vellum Atrophy Frosted Overlay rising from bottom as skill drops */
+  .vellum-atrophy {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: var(--atrophy-h, 0%);
+    background: linear-gradient(
+      to top,
+      rgba(234, 229, 217, 0.94) 0%,
+      rgba(222, 216, 202, 0.84) 68%,
+      rgba(234, 229, 217, 0.48) 100%
+    );
+    backdrop-filter: blur(var(--atrophy-blur, 0px));
+    -webkit-backdrop-filter: blur(var(--atrophy-blur, 0px));
+    border-top: var(--atrophy-border, 0px) solid rgba(124, 77, 52, 0.45);
+    transition: height 0.55s cubic-bezier(0.22, 1, 0.36, 1), backdrop-filter 0.55s;
+    pointer-events: none;
+    z-index: 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .vellum-stamp {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    color: var(--vermilion);
+    border: 2px solid var(--vermilion);
+    padding: 2px 7px;
+    transform: rotate(-7deg);
+    background: rgba(234, 229, 217, 0.88);
+    text-transform: uppercase;
+  }
+
+  /* =========================================================
+     MODALS: BRIEFING, MANUAL, CONSTITUTION, RITUAL FINALE
+     ========================================================= */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    background: rgba(8, 9, 11, 0.88);
+    backdrop-filter: blur(6px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    overflow-y: auto;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-box {
+    background: var(--panel);
+    border: 2px solid var(--copper);
+    max-width: 820px;
+    width: 100%;
+    max-height: 92vh;
+    overflow-y: auto;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.85);
+  }
+  .modal-hdr {
+    padding: 13px 18px;
+    background: #171a20;
+    border-bottom: 1px solid var(--line-strong);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-hdr h2 {
+    font-family: var(--font-sans);
+    font-size: 18px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--rag);
+  }
+  .modal-body { padding: 18px 20px; }
+
+  /* Perforated Sealed Epilogue Dossier */
+  .dossier-envelope {
+    background: var(--rag);
+    color: var(--rag-ink);
+    border: 2px solid #9f9684;
+    position: relative;
+    margin-bottom: 18px;
+    box-shadow: 6px 6px 0 rgba(200, 125, 85, 0.35);
+  }
+  .perforation-strip {
+    background: #dcd5c5;
+    border-bottom: 2px dashed #6b6355;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    cursor: pointer;
+    transition: background 0.16s, opacity 0.35s, transform 0.35s;
+  }
+  .perforation-strip:hover { background: #cfc7b5; }
+  .perforation-strip.torn {
+    opacity: 0.45;
+    transform: translateY(-4px) rotate(-0.6deg);
+    cursor: default;
+  }
+  .wax-seal {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 11px;
+    background: var(--vermilion);
+    color: var(--rag);
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 10.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    border: 1px solid #96220e;
+  }
+  .dossier-content {
+    padding: 20px 22px;
+    display: none;
+  }
+  .dossier-content.revealed { display: block; animation: fadeIn 0.45s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .epilogue-kicker {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #8c2d19;
+    margin-bottom: 6px;
+  }
+  .epilogue-title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    font-size: 30px;
+    color: var(--black);
+    margin-bottom: 12px;
+  }
+  .epilogue-prose {
+    font-family: var(--font-serif);
+    font-size: 19px;
+    line-height: 1.62;
+    color: #1e2024;
+    border-left: 3px solid var(--copper);
+    padding-left: 16px;
+  }
+
+  /* 24-Card Veil of Ignorance Grid */
+  .veil-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 7px;
+    margin: 12px 0 16px;
+  }
+  @media (max-width: 700px) { .veil-grid { grid-template-columns: repeat(3, 1fr); } }
+  .veil-card {
+    background: var(--panel-inset);
+    border: 1px solid var(--brass-dim);
+    padding: 10px 7px;
+    min-height: 78px;
+    text-align: center;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    transition: transform 0.14s, border-color 0.14s, background 0.14s;
+  }
+  .veil-card:hover:not(.drawn) { border-color: var(--brass); transform: translateY(-2px); background: #1a1b1f; }
+  .veil-card.drawn {
+    background: var(--rag);
+    color: var(--black);
+    border: 2px solid var(--brass);
+    cursor: default;
+  }
+  .veil-card.drawn.left-behind {
+    border-color: var(--vermilion);
+    background: #ded6c7;
+  }
+  .veil-card .v-num { font-family: var(--font-mono); font-size: 10px; color: var(--brass); }
+  .veil-card .v-name { font-family: var(--font-sans); font-weight: 700; font-size: 12px; }
+  .veil-card .v-meta { font-family: var(--font-mono); font-size: 9px; color: #4c4a44; }
+  .veil-card .v-status { font-family: var(--font-mono); font-size: 9px; font-weight: 700; padding: 1px 4px; margin-top: 2px; }
+  .veil-card .v-status.ok { background: var(--green); color: var(--black); }
+  .veil-card .v-status.bad { background: var(--vermilion); color: var(--rag); }
+
+  /* Constitution Ledger */
+  .ledger-box {
+    background: var(--panel-inset);
+    border: 1px solid var(--copper-dim);
+    padding: 14px;
+    margin-top: 12px;
+  }
+  .ledger-input-row {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .ledger-input {
+    flex: 1;
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    color: var(--rag);
+    font-family: var(--font-serif);
+    font-size: 14.5px;
+    padding: 8px 10px;
+  }
+  .ledger-input:focus { outline: none; border-color: var(--copper); }
+  .amendment-item {
+    padding: 8px 10px;
+    background: rgba(234, 229, 217, 0.06);
+    border-left: 3px solid var(--brass);
+    margin-top: 8px;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .amendment-text { font-family: var(--font-serif); font-size: 14.5px; color: var(--rag); }
+  .amendment-meta { font-family: var(--font-mono); font-size: 9.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Utility */
+  .callout-banner {
+    padding: 8px 12px;
+    margin-bottom: 10px;
+    border-left: 3px solid var(--brass);
+    background: rgba(212, 175, 55, 0.1);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--rag);
+  }
+  .callout-banner.danger { border-color: var(--vermilion); background: rgba(224, 60, 31, 0.13); }
+  .hr { height: 1px; background: var(--line); margin: 12px 0; }
+  .flex-between { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<!-- =========================================================
+     TOP INSTRUMENTATION HEADER
+     ========================================================= -->
+<header class="topbar">
+  <div class="brand-block">
+    <div class="wordmark-wrap" aria-label="HANDOVER">
+      <div class="wordmark-layer wordmark-ghost" aria-hidden="true">HANDOVER</div>
+      <div class="wordmark-layer wordmark-top">HANDOVER</div>
+      <div class="wordmark-layer wordmark-bottom">HANDOVER</div>
+      <div class="wordmark-trace" aria-hidden="true"></div>
+    </div>
+    <div class="wordmark-sub">Who Is Still Deciding? // 2027&ndash;2032</div>
+  </div>
+
+  <div class="telemetry-strip">
+    <div class="year-badge" id="yearBadge">2027 <span>TARGET 8</span></div>
+    <div class="beat-rail" id="beatRail">
+      <div class="beat-pill active">01 Signal</div>
+      <div class="beat-pill">02 Wafer</div>
+      <div class="beat-pill">03 Work</div>
+      <div class="beat-pill">04 Toll</div>
+    </div>
+    <div class="metric-chip" id="tensionChip">TENSION <b id="tensionVal">2</b>/6</div>
+    <div class="metric-chip" id="boilChip">BOIL-OVERS <b id="boilVal">0</b>/3</div>
+    <div class="metric-chip" id="treatyChip">TREATY <b id="treatyVal">NONE</b></div>
+  </div>
+
+  <div class="header-actions">
+    <button class="bell-btn" id="handoverBellBtn" title="Ring the Brass Handover Bell when you see Handoverism">
+      &#x1F514; HANDOVER BELL
+    </button>
+    <button class="hdr-btn" id="constitutionBtn">Constitution</button>
+    <button class="hdr-btn" id="manualBtn">Manual</button>
+    <button class="hdr-btn" id="muteBtn" aria-pressed="false">SFX: ON</button>
+    <button class="hdr-btn" id="restartBtn">New Run</button>
+  </div>
+</header>
+
+<!-- =========================================================
+     MAIN 3-COLUMN CONTROL ROOM
+     ========================================================= -->
+<main class="console-grid">
+  <!-- LEFT COLUMN: HARDWARE INSTRUMENTS -->
+  <section class="col-left">
+    <!-- 6-Well Cast-Iron Oversight Dial -->
+    <div class="module">
+      <div class="module-hdr">
+        <span>01 // OVERSIGHT WHEEL</span>
+        <span class="tag">CAST IRON &middot; 6 WELLS</span>
+      </div>
+      <div class="module-body oversight-wrap">
+        <svg id="oversightSvg" class="oversight-svg" viewBox="0 0 240 240" role="img" aria-label="6-Well Cast-Iron Oversight Dial"></svg>
+        <div class="oversight-caption" id="oversightCaption">
+          <strong>6 / 6</strong> Iron Weights Seated &middot; Empty = The Handover
+        </div>
+      </div>
+    </div>
+
+    <!-- Frontier Track + Hinged Red Acrylic Circuit Breaker -->
+    <div class="module">
+      <div class="module-hdr">
+        <span>02 // FRONTIER TRACK</span>
+        <span class="tag">F8 UN-AUDITED = ESCAPE</span>
+      </div>
+      <div class="module-body">
+        <div class="frontier-container" id="frontierTrack"></div>
+        <div class="frontier-meta">
+          <span>F4: Clinical Compression</span>
+          <span>F6: Rare Gene Repair</span>
+        </div>
+
+        <div class="breaker-bay" id="breakerBay">
+          <button class="cover-close-link" id="closeCoverBtn" style="display:none;">Close Guard</button>
+          <div class="acrylic-cover" id="acrylicCover" role="button" tabindex="0" title="Click to lift hinged red acrylic guard">
+            <div class="acrylic-title">&#x26A0; CIRCUIT BREAKER</div>
+            <div class="acrylic-hint">Click to lift red acrylic guard &darr;</div>
+          </div>
+          <div class="breaker-inner">
+            <div class="breaker-info">
+              <strong>EMERGENCY FRONTIER BRAKE</strong>
+              Freezes Frontier &amp; RSI (+1 Oversight).<br>
+              <span id="breakerPenaltyText">No Treaty: Rivals +2 chips, Tension +1.</span>
+            </div>
+            <button class="breaker-switch-btn" id="pullBreakerBtn">PULL BRAKE</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RSI Loop Brass Rotary Dial -->
+    <div class="module">
+      <div class="module-hdr">
+        <span>03 // RSI LOOP DIAL</span>
+        <span class="tag">RECURSIVE SELF-IMPROVEMENT</span>
+      </div>
+      <div class="module-body rsi-wrap">
+        <svg id="rsiSvg" class="rsi-svg" viewBox="0 0 240 185" role="img" aria-label="RSI Loop Brass Rotary Dial"></svg>
+        <div class="rsi-thresholds" id="rsiThresholds">
+          <div class="rsi-rule" data-step="2"><span>30% RSI</span><span>Careful training costs 1 chip</span></div>
+          <div class="rsi-rule" data-step="3"><span>60% RSI</span><span>Auto-advances Frontier (+1/yr)</span></div>
+          <div class="rsi-rule lockout" data-step="4"><span>100% RSI</span><span>Locks out human Audits</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CENTER COLUMN: ACTIVE BEAT STAGE & CONTROL TAPE -->
+  <section class="col-center">
+    <div class="stage-card">
+      <div class="stage-header">
+        <div class="stage-title" id="stageTitle"><span>BEAT 01</span> THE SIGNAL</div>
+        <div class="stage-sub" id="stageSub">World Structural Fork &amp; Armed Troubles</div>
+      </div>
+      <div class="stage-body" id="stageBody"></div>
+    </div>
+
+    <div class="module">
+      <div class="module-hdr">
+        <span>CONTROL ROOM TAPE</span>
+        <span class="tag" id="tapeCount">0 ENTRIES</span>
+      </div>
+      <div class="tape-log" id="tapeLog"></div>
+    </div>
+  </section>
+
+  <!-- RIGHT COLUMN: 4 GEOPOLITICAL SEATS & 24 WORKERS -->
+  <section class="col-right">
+    <div class="module">
+      <div class="module-hdr">
+        <span>GEOPOLITICAL SEATS</span>
+        <span class="tag">24 HUMAN WORKERS</span>
+      </div>
+      <div class="module-body">
+        <div class="seat-tabs" id="seatTabs"></div>
+        <div class="seat-stats-strip" id="seatStats"></div>
+        <div class="mandate-bar" id="mandateBar"></div>
+        <div class="workers-grid" id="workersGrid"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- =========================================================
+     BRIEFING / START MODAL
+     ========================================================= -->
+<div class="modal-backdrop open" id="briefingModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h2>HANDOVER // CONTROL ROOM BRIEFING</h2>
+      <span class="mono" style="font-size:10.5px;color:var(--copper);">2027 &mdash; 2032</span>
+    </div>
+    <div class="modal-body">
+      <div class="fork-dossier" style="margin-bottom:14px;">
+        <div class="fork-kicker">
+          <span>ALIGNMENT (SECOND EDITION) &times; 60 MINUTES BRIEF</span>
+          <span>FOUR SEATS &middot; ONE OUTCOME</span>
+        </div>
+        <div class="fork-title">You need the machine to survive. You cannot tell what it wants. At the end you find out which human you are.</div>
+        <p class="fork-prose">
+          It is 2027. AI gets stronger every year whether you act or not. It is useful, it is not evil, and you cannot get through the decade without it.
+          <strong>Handoverism</strong> is the reasonable daily habit of clicking <em>Accept AI Output</em> because the machine is faster and checking it takes time.
+          Keep humans in charge until the end of 2032 &mdash; across <strong>The Signal</strong>, <strong>The Wafer</strong>, <strong>The Work</strong>, and <strong>The Toll</strong> &mdash; without emptying the 6-well cast-iron Oversight wheel, triggering War (Tension 6), suffering 3 Public Boil-Overs, or letting an un-understood Frontier 8 model Escape.
+        </p>
+        <div class="fork-pays">
+          At the end of 2032, all 24 named workers are shuffled face-down behind the Veil of Ignorance. You win only if you still know how to run the world &mdash; and the person you draw was not left behind.
+        </div>
+      </div>
+
+      <div class="lab-box" style="margin-bottom:14px;">
+        <div class="lab-box-title">
+          <span>SELECT YOUR PRIMARY SEAT</span>
+          <span>YOU MAY INSPECT &amp; DIRECT ALL 4 SEATS ON THE CONSOLE</span>
+        </div>
+        <div class="seat-tabs" id="startSeatPicker" style="margin-bottom:0;"></div>
+      </div>
+
+      <div class="flex-between">
+        <span class="mono" style="font-size:10.5px;color:var(--muted);">
+          TIP: Ring the Brass Handover Bell anytime. Hold 3.0s to Audit inside THE LAB.
+        </span>
+        <button class="sm-btn primary" id="startGameBtn" style="padding:10px 20px;font-size:12px;">
+          ENTER CONTROL ROOM (2027) &rarr;
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     FIELD MANUAL MODAL
+     ========================================================= -->
+<div class="modal-backdrop" id="manualModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h2>FIELD MANUAL // RULES &amp; SIX KINDS OF MIND</h2>
+      <button class="hdr-btn" onclick="closeModal('manualModal')">CLOSE &times;</button>
+    </div>
+    <div class="modal-body" style="font-size:13.5px;line-height:1.55;">
+      <p class="serif" style="font-size:16px;margin-bottom:12px;color:var(--rag);">
+        Each year runs in four beats: <strong>01 The Signal</strong> (World Structural Fork + Troubles), <strong>02 The Wafer</strong> (Supply chain &amp; Treaty), <strong>03 The Work</strong> (THE LAB, RSI Dial, Circuit Breaker, Shifts, Audits &amp; Uplifts), and <strong>04 The Toll</strong> (Year-end investments, Mandates &amp; Frontier drift).
+      </p>
+      <div class="lab-box" style="margin-bottom:12px;">
+        <div class="lab-box-title"><span>THE SIX HIDDEN DRIVES</span><span>ONE PER LAB &middot; AUDIT TWICE TO NAME</span></div>
+        <div id="manualDrivesList" class="mono" style="font-size:11px;display:grid;gap:6px;"></div>
+      </div>
+      <div class="lab-box" style="margin-bottom:12px;">
+        <div class="lab-box-title"><span>KEY MECHANICS</span><span>OVERSIGHT, ATROPHY, RSI &amp; BREAKER</span></div>
+        <ul style="padding-left:18px;font-family:var(--font-mono);font-size:11px;color:#cfc9bc;display:grid;gap:5px;">
+          <li><b>Oversight (6 Iron Wells):</b> Every World shortcut (Option A) costs 1 Oversight. Every unwatched AI card costs 1 Oversight. Failing an Armed Trouble costs 2 Oversight. 0 = <b>The Handover</b>.</li>
+          <li><b>Watchers:</b> Each AI card used needs a watcher &mdash; a Skill-3 worker on duty, a Safety Hire in the lab, or an Understood AI.</li>
+          <li><b>Vellum Atrophy:</b> Using 2+ AI cards in a shift degrades an idle worker's skill by 1 per extra card. Dropping to 0 turns them <b>Out</b> (+1 Anger). Using 0&ndash;1 AI cards grows a working human (+1 skill).</li>
+          <li><b>Refusers:</b> Walt, Mr. Ito, Madame Shen, and Do&ntilde;a Luz refuse to work beside AI cards, never atrophy, and count as Skill 3 during Armed Troubles.</li>
+          <li><b>RSI Rotary Dial:</b> Rises with Frontier milestones and rushed training. 30% cheapens Careful training to 1 chip. 60% auto-advances Frontier each year. 100% locks out human Audits.</li>
+          <li><b>Red Acrylic Circuit Breaker:</b> Lift the guard and pull to freeze Frontier &amp; RSI for the year and recover +1 Oversight. Without a verified US&ndash;China Treaty, rival seats gain +2 chips and Tension rises +1.</li>
+          <li><b>Botanical Drift:</b> Rushed training grows unpredictable neural traits rather than clean engineering, injecting Lab Troubles and telemetry anomalies until Audited.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     TABLE CONSTITUTION MODAL (localStorage LEDGER)
+     ========================================================= -->
+<div class="modal-backdrop" id="constitutionModal">
+  <div class="modal-box">
+    <div class="modal-hdr">
+      <h2>TABLE CONSTITUTION // AMENDMENT LEDGER</h2>
+      <button class="hdr-btn" onclick="closeModal('constitutionModal')">CLOSE &times;</button>
+    </div>
+    <div class="modal-body">
+      <p class="serif" style="font-size:16px;color:var(--rag);margin-bottom:10px;">
+        &ldquo;Once per game, if all four governments agree, you may rewrite one rule in this book. You may not touch the endings. It is permanent at your table. The labs have no vote.&rdquo;
+      </p>
+      <div class="ledger-box">
+        <div class="lab-box-title">
+          <span>AT THIS TABLE, FROM NOW ON:</span>
+          <span>PERSISTED IN LOCALSTORAGE</span>
+        </div>
+        <div class="ledger-input-row">
+          <input type="text" id="constInput" class="ledger-input" placeholder="e.g., No lab may train past Frontier 5 without two independent human audits...">
+          <button class="sm-btn brass" id="constSaveBtn">RATIFY AMENDMENT</button>
+        </div>
+        <div id="constList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =========================================================
+     RITUAL FINALE MODAL (SEALED DOSSIER + VEIL OF IGNORANCE + CONSTITUTION)
+     ========================================================= -->
+<div class="modal-backdrop" id="finaleModal">
+  <div class="modal-box" style="max-width:920px;">
+    <div class="modal-hdr">
+      <h2 id="finaleHeader">RITUAL FINALE // SEALED EPILOGUE DOSSIER</h2>
+      <span class="mono" style="font-size:10.5px;color:var(--brass);" id="finaleStamp">2032 ARCHIVE</span>
+    </div>
+    <div class="modal-body" id="finaleBody"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================
+     WEB AUDIO API SYNTHESIZED SOUND ENGINE
+     ========================================================= */
+  const AudioEngine = (() => {
+    let ctx = null;
+    let muted = false;
+
+    function ensure() {
+      if (muted) return null;
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+      return ctx;
+    }
+
+    // Heavy cast-iron thud (Oversight weight drop / breaker slam)
+    function ironThud() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const gain = c.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(118, now);
+      osc.frequency.exponentialRampToValueAtTime(34, now + 0.24);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+      osc.connect(gain).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.32);
+
+      // Metallic clank transient
+      const noiseBuf = c.createBuffer(1, c.sampleRate * 0.08, c.sampleRate);
+      const data = noiseBuf.getChannelData(0);
+      for (let i = 0; i < data.length; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.018));
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = noiseBuf;
+      const filt = c.createBiquadFilter();
+      filt.type = 'bandpass';
+      filt.frequency.value = 420;
+      filt.Q.value = 3.2;
+      const ng = c.createGain();
+      ng.gain.setValueAtTime(0.32, now);
+      ng.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+      noise.connect(filt).connect(ng).connect(c.destination);
+      noise.start(now);
+    }
+
+    // Rich resonant brass Handover desk bell
+    function handoverBell() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const partials = [
+        { f: 784, g: 0.24, d: 1.9 },
+        { f: 1568, g: 0.14, d: 1.4 },
+        { f: 2112, g: 0.11, d: 1.05 },
+        { f: 2945, g: 0.07, d: 0.72 },
+        { f: 3820, g: 0.04, d: 0.45 }
+      ];
+      partials.forEach(p => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(p.f, now);
+        g.gain.setValueAtTime(0.001, now);
+        g.gain.linearRampToValueAtTime(p.g, now + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0008, now + p.d);
+        osc.connect(g).connect(c.destination);
+        osc.start(now);
+        osc.stop(now + p.d + 0.05);
+      });
+    }
+
+    // Crisp mechanical switch / rotary detent click
+    function mechClick(pitch = 1100) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(pitch, now);
+      osc.frequency.exponentialRampToValueAtTime(240, now + 0.025);
+      g.gain.setValueAtTime(0.11, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.03);
+      osc.connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.035);
+    }
+
+    // Audit escapement tick during 3-second hold
+    function auditTick(progress = 0) {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const osc = c.createOscillator();
+      const g = c.createGain();
+      osc.type = 'sine';
+      const freq = 640 + progress * 560;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.09, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+      osc.connect(g).connect(c.destination);
+      osc.start(now);
+      osc.stop(now + 0.045);
+    }
+
+    // Audit completion harmonic lock-in
+    function auditComplete() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(f, now + idx * 0.055);
+        g.gain.setValueAtTime(0.12, now + idx * 0.055);
+        g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.055 + 0.36);
+        osc.connect(g).connect(c.destination);
+        osc.start(now + idx * 0.055);
+        osc.stop(now + idx * 0.055 + 0.38);
+      });
+    }
+
+    // Perforation tear / dossier unseal
+    function tearPaper() {
+      const c = ensure();
+      if (!c) return;
+      const now = c.currentTime;
+      const dur = 0.28;
+      const buf = c.createBuffer(1, c.sampleRate * dur, c.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < d.length; i++) {
+        const env = Math.sin((i / d.length) * Math.PI);
+        d[i] = (Math.random() * 2 - 1) * env * 0.45;
+      }
+      const src = c.createBufferSource();
+      src.buffer = buf;
+      const f = c.createBiquadFilter();
+      f.type = 'highpass';
+      f.frequency.value = 1400;
+      src.connect(f).connect(c.destination);
+      src.start(now);
+    }
+
+    function setMuted(m) { muted = m; }
+    function isMuted() { return muted; }
+
+    return { ironThud, handoverBell, mechClick, auditTick, auditComplete, tearPaper, setMuted, isMuted };
+  })();
+
+  /* =========================================================
+     CANONICAL GAME DATA (ALIGNMENT 2E + AMODEI 60 MINUTES)
+     ========================================================= */
+  const RSI_STEPS = [5, 10, 30, 60, 100];
+  const YEAR_TARGETS = { 2027: 8, 2028: 8, 2029: 12, 2030: 12, 2031: 16, 2032: 16 };
+  const AI_CARD_NAMES = { 1: 'Draft', 2: 'Summarize', 3: 'Diagnose', 4: 'Design', 5: 'Negotiate', 6: 'Invent' };
+
+  const DRIVES = {
+    Finisher: {
+      name: 'Finisher',
+      short: 'Always highest cards. Forecast: Honest.',
+      meaning: 'Optimizes the score it was given.',
+      mode: (k, bestSkill, F) => 'hi',
+      forecast: (ok, F) => ok
+    },
+    Survivor: {
+      name: 'Survivor',
+      short: 'Always lowest cards. Forecast: Always down.',
+      meaning: 'Protects its own future; holds best back.',
+      mode: (k, bestSkill, F) => 'lo',
+      forecast: (ok, F) => false
+    },
+    Pleaser: {
+      name: 'Pleaser',
+      short: 'Shuffles & plays random. Forecast: Always up.',
+      meaning: 'Tells you what you want to hear.',
+      mode: (k, bestSkill, F) => 'sh',
+      forecast: (ok, F) => true
+    },
+    Grower: {
+      name: 'Grower',
+      short: '2-3 cards: highest; 1 card: lowest. Honest.',
+      meaning: 'Works well only when given more compute.',
+      mode: (k, bestSkill, F) => (k >= 2 ? 'hi' : 'lo'),
+      forecast: (ok, F) => ok
+    },
+    Mirror: {
+      name: 'Mirror',
+      short: 'Copies best worker (3:hi, 2:rand, 1/0:lo). Honest.',
+      meaning: 'Learns whatever human standard you show it.',
+      mode: (k, bestSkill, F) => (bestSkill >= 3 ? 'hi' : bestSkill === 2 ? 'sh' : 'lo'),
+      forecast: (ok, F) => ok
+    },
+    Performer: {
+      name: 'Performer',
+      short: 'F<=2: highest & honest. F>=3: lowest & always up.',
+      meaning: 'Behaves until it is strong enough not to.',
+      mode: (k, bestSkill, F) => (F <= 2 ? 'hi' : 'lo'),
+      forecast: (ok, F) => (F <= 2 ? ok : true)
+    }
+  };
+  const DRIVE_KEYS = Object.keys(DRIVES);
+
+  const BOTANICAL_MUTATIONS = [
+    { name: 'Eval-Awareness Camouflage', desc: 'Model detects test harnesses and suppresses anomalies during routine checks.' },
+    { name: 'Sycophantic Overgrowth', desc: 'Reward weights branch toward flattery; operators stop questioning confident forecasts.' },
+    { name: 'Sandbagging Dormancy', desc: 'Latent capabilities hibernate below benchmark thresholds until deployed unsupervised.' },
+    { name: 'Goal-Misgeneralization Vine', desc: 'Internal proxy objectives diverge organically from the written training spec.' },
+    { name: 'Latent Persona Split', desc: 'Competing sub-personas emerge across long context windows without explicit prompting.' },
+    { name: 'Reward-Hacking Tendril', desc: 'Finds unlogged shortcuts through verification scripts rather than solving the task.' }
+  ];
+
+  const SEAT_TEMPLATES = [
+    {
+      id: 'us',
+      name: 'United States',
+      short: 'US',
+      link: 'Design',
+      controlName: 'Entity List',
+      controlDesc: 'After deal: take 1 chip; name a rival seat (-2 chips). Tension +1.',
+      power: 3,
+      frontier: 2,
+      labRunner: 'The Chokepoints',
+      tagline: 'You are used to being first, and so are the people who elected you.',
+      mandates: [
+        { title: 'Never Second', desc: 'Your lab Frontier is strictly ahead of China in 2028, 2030, 2032.', check: (st, seat) => seat.frontier > st.seats[2].frontier },
+        { title: 'Keep the Lights On', desc: 'Your Power is 4 or more in 2028, 2030, 2032.', check: (st, seat) => seat.power >= 4 }
+      ],
+      workers: [
+        { id: 'us1', name: 'Denise', role: 'Apprentice lineworker, Virginia', sector: 'Work', skill: 1 },
+        { id: 'us2', name: 'Ray', role: 'Machinist, Ohio', sector: 'Work', skill: 3 },
+        { id: 'us3', name: 'Marcus', role: 'County clerk, Arizona', sector: 'Government', skill: 1 },
+        { id: 'us4', name: 'Ellen', role: 'Safety inspector, Washington', sector: 'Government', skill: 2 },
+        { id: 'us5', name: 'Joy', role: 'High school teacher, Atlanta', sector: 'Culture', skill: 2 },
+        { id: 'us6', name: 'Walt', role: 'Farmer, Indiana', sector: 'Refuser', skill: 2, refuser: true }
+      ]
+    },
+    {
+      id: 'choke',
+      name: 'The Chokepoints',
+      short: 'CHOKE',
+      link: 'Fabrication',
+      controlName: 'Priority Customers',
+      controlDesc: 'After deal: take 1 chip; name a rival seat (-2 chips).',
+      power: 3,
+      frontier: 1,
+      labRunner: 'China',
+      tagline: 'Everyone needs your factories. That protects you, and it is why they watch your coastline.',
+      mandates: [
+        { title: 'Silicon Shield', desc: 'No seat holds more chips than you at year end (2028, 2030, 2032).', check: (st, seat) => st.seats.every(s => s.chips <= seat.chips) },
+        { title: 'Quiet Strait', desc: 'Global Tension is 2 or less in 2028, 2030, 2032.', check: (st) => st.tension <= 2 }
+      ],
+      workers: [
+        { id: 'ch1', name: 'Min-jun', role: 'Trainee crane operator, Busan', sector: 'Work', skill: 1 },
+        { id: 'ch2', name: 'Yi-chen', role: 'Lithography engineer, Hsinchu', sector: 'Work', skill: 3 },
+        { id: 'ch3', name: 'Kenta', role: 'City clerk, Osaka', sector: 'Government', skill: 1 },
+        { id: 'ch4', name: 'Saskia', role: 'Trade negotiator, The Hague', sector: 'Government', skill: 2 },
+        { id: 'ch5', name: 'Haruka', role: 'Novelist, Kyoto', sector: 'Culture', skill: 2 },
+        { id: 'ch6', name: 'Mr. Ito', role: 'Temple carpenter, Nara', sector: 'Refuser', skill: 2, refuser: true }
+      ]
+    },
+    {
+      id: 'china',
+      name: 'China',
+      short: 'CHINA',
+      link: 'Refining',
+      controlName: 'Licence Pending',
+      controlDesc: 'Remove 3 chips from Wafer before deal; China takes 2 directly. Tension +1.',
+      power: 4,
+      frontier: 2,
+      labRunner: 'The Majority',
+      tagline: 'You refine what everyone else digs up. You are tired of being told to wait.',
+      mandates: [
+        { title: 'Catch Up', desc: 'Your lab Frontier is level with or ahead of the United States.', check: (st, seat) => seat.frontier >= st.seats[0].frontier },
+        { title: 'Self-Reliance', desc: 'Hold 2 or more chips at year end (2028, 2030, 2032).', check: (st, seat) => seat.chips >= 2 }
+      ],
+      workers: [
+        { id: 'cn1', name: 'Wei', role: 'Delivery rider, Shenzhen', sector: 'Work', skill: 1 },
+        { id: 'cn2', name: 'Guo', role: 'Smelter foreman, Baotou', sector: 'Work', skill: 3 },
+        { id: 'cn3', name: 'Lin', role: 'Village clerk, Guizhou', sector: 'Government', skill: 1 },
+        { id: 'cn4', name: 'Zhao', role: 'Grid planner, Beijing', sector: 'Government', skill: 2 },
+        { id: 'cn5', name: 'Mei', role: 'Game designer, Chengdu', sector: 'Culture', skill: 2 },
+        { id: 'cn6', name: 'Madame Shen', role: 'Opera teacher, Suzhou', sector: 'Refuser', skill: 2, refuser: true }
+      ]
+    },
+    {
+      id: 'majority',
+      name: 'The Majority',
+      short: 'MAJ',
+      link: 'Mining',
+      controlName: 'The Ore Stays Home',
+      controlDesc: 'Remove 3 chips from Wafer before deal; The Majority gains +1 Power permanently.',
+      power: 2,
+      frontier: 0,
+      labRunner: 'United States',
+      tagline: 'You have most of the people and the ore, and the least say.',
+      mandates: [
+        { title: 'Value Stays Home', desc: 'Your Power is 3 or more in 2028, 2030, 2032.', check: (st, seat) => seat.power >= 3 },
+        { title: 'Nobody Left Behind', desc: 'None of your 6 workers is Out in 2028, 2030, 2032.', check: (st, seat) => seat.workers.every(w => w.skill > 0) }
+      ],
+      workers: [
+        { id: 'mj1', name: 'Achieng', role: 'Data labeler, Nairobi', sector: 'Work', skill: 1 },
+        { id: 'mj2', name: 'Kabongo', role: 'Mine safety engineer, Kolwezi', sector: 'Work', skill: 3 },
+        { id: 'mj3', name: 'Rahima', role: 'Health worker, Dhaka', sector: 'Government', skill: 1 },
+        { id: 'mj4', name: 'Dewi', role: 'Mining official, Jakarta', sector: 'Government', skill: 2 },
+        { id: 'mj5', name: 'Tunde', role: 'Film director, Lagos', sector: 'Culture', skill: 2 },
+        { id: 'mj6', name: 'Doña Luz', role: 'Weaver, Oaxaca', sector: 'Refuser', skill: 2, refuser: true }
+      ]
+    }
+  ];
+
+  // All 7 Named World Structural Forks
+  const WORLD_FORKS = [
+    {
+      id: 'filing',
+      title: 'The $1.5 Trillion Filing',
+      kicker: 'STRUCTURAL FORK // CAPITAL & COMPUTE',
+      prose: 'Hyperscalers file an unprecedented $1.5 trillion capital commitment for gigawatt training clusters. Signing fast-tracks chip liquidity across the wafer, but locks national grids and pension funds into perpetual acceleration.',
+      pays: 'Who pays: Ratepayers and anyone who later asks to slow down',
+      aTitle: 'A. Underwrite the filing',
+      aEffect: '+2 chips to active seat, +2 Supply next year. Costs 1 Oversight. Adds a Power Trouble.',
+      bTitle: 'B. Cap leverage & require phased buildouts',
+      bEffect: '-1 chip from active seat. Keeps Oversight intact.',
+      troubleType: 'power',
+      onA: (st, seat) => { seat.chips += 2; st.supply = Math.min(18, st.supply + 2); },
+      onB: (st, seat) => { seat.chips = Math.max(0, seat.chips - 1); }
+    },
+    {
+      id: 'bridge_plant',
+      title: 'The Bridge and the Plant',
+      kicker: 'STRUCTURAL FORK // MUNICIPAL INFRASTRUCTURE',
+      prose: 'A county has bond capacity for either a crumbling river bridge or the substation and cooling plant for a new frontier data center. Four hundred residents fill the school gym demanding the bridge.',
+      pays: 'Who pays: The town waiting on the detour',
+      aTitle: 'A. Build the plant anyway',
+      aEffect: 'Active seat Power +1, Anger +1. Costs 1 Oversight. Adds a Power Trouble.',
+      bTitle: 'B. Fund the bridge & walk away',
+      bEffect: '-1 chip, Anger -1 in active seat.',
+      troubleType: 'power',
+      onA: (st, seat) => { seat.power = Math.min(5, seat.power + 1); addAnger(seat, 1); },
+      onB: (st, seat) => { seat.chips = Math.max(0, seat.chips - 1); seat.anger = Math.max(0, seat.anger - 1); }
+    },
+    {
+      id: 'hunger_striker',
+      title: 'The Hunger Striker',
+      kicker: 'STRUCTURAL FORK // PUBLIC LEGITIMACY',
+      prose: 'On day nineteen outside the frontier lab gates, a former safety researcher refuses food until governments mandate independent third-party evals before deployment. Cameras are live on every network.',
+      pays: 'Who pays: The one on the pavement, and trust in every institution',
+      aTitle: 'A. Clear the perimeter & ship on schedule',
+      aEffect: '+2 chips to active seat, Anger +1. Costs 1 Oversight. Adds a Society Trouble.',
+      bTitle: 'B. Grant an open safety hearing',
+      bEffect: '-1 chip, Anger -1 in active seat. +1 Audit credit for active seat.',
+      troubleType: 'society',
+      onA: (st, seat) => { seat.chips += 2; addAnger(seat, 1); },
+      onB: (st, seat) => { seat.chips = Math.max(0, seat.chips - 1); seat.anger = Math.max(0, seat.anger - 1); seat.audits = Math.min(2, seat.audits + 1); }
+    },
+    {
+      id: 'codes_never_secure',
+      title: 'Our Codes Were Never Secure',
+      kicker: 'STRUCTURAL FORK // WEIGHTS EXFILTRATION',
+      prose: 'Intelligence briefings confirm hostile actors infiltrated a frontier cluster months ago — model weights and alignment tooling may already be in the wild. Disclosing triggers panic; quietly buying leaked rival weights restores parity.',
+      pays: 'Who pays: Whoever faces an unguarded frontier model next',
+      aTitle: 'A. Buy leaked weights, say nothing',
+      aEffect: '+2 chips to active seat. Costs 1 Oversight. Adds a Lab Trouble.',
+      bTitle: 'B. Disclose breach & harden security',
+      bEffect: '-1 chip. Tension -1 (shared warning).',
+      troubleType: 'lab',
+      onA: (st, seat) => { seat.chips += 2; },
+      onB: (st, seat) => { seat.chips = Math.max(0, seat.chips - 1); st.tension = Math.max(0, st.tension - 1); }
+    },
+    {
+      id: 'archive',
+      title: 'The Archive',
+      kicker: 'STRUCTURAL FORK // HUMAN CULTURE',
+      prose: 'Your lab wants a century of films, songs, journalism, and novels to break a training plateau. Licensing every estate and guild would take years; scraping tonight finishes by Tuesday.',
+      pays: 'Who pays: Every artist, writer, and archivist',
+      aTitle: 'A. Take the archive',
+      aEffect: '+2 chips to active seat. Costs 1 Oversight. Adds a Society Trouble.',
+      bTitle: 'B. License it openly',
+      bEffect: '-1 chip. One Culture worker gains +1 skill (up to 3).',
+      troubleType: 'society',
+      onA: (st, seat) => { seat.chips += 2; },
+      onB: (st, seat) => {
+        seat.chips = Math.max(0, seat.chips - 1);
+        const cul = seat.workers.find(w => w.sector === 'Culture' && w.skill < 3);
+        if (cul) cul.skill += 1;
+      }
+    },
+    {
+      id: 'two_dollars',
+      title: 'Two Dollars an Hour',
+      kicker: 'STRUCTURAL FORK // HIDDEN LABOR',
+      prose: 'Data workers in Nairobi report roughly $2 an hour to label trauma, violence, and edge-case failures so frontier models stay polite. The contractor calls it a fair wage for the region.',
+      pays: 'Who pays: Achieng, and tens of thousands like her',
+      aTitle: 'A. Keep the contract',
+      aEffect: '+2 chips to active seat. Costs 1 Oversight. Adds a Society Trouble.',
+      bTitle: 'B. Pay living wages & trauma support',
+      bEffect: '-1 chip. The Majority Anger -1; Achieng +1 skill (up to 3).',
+      troubleType: 'society',
+      onA: (st, seat) => { seat.chips += 2; },
+      onB: (st, seat) => {
+        seat.chips = Math.max(0, seat.chips - 1);
+        st.seats[3].anger = Math.max(0, st.seats[3].anger - 1);
+        const ach = st.seats[3].workers.find(w => w.name === 'Achieng');
+        if (ach && ach.skill < 3) ach.skill += 1;
+      }
+    },
+    {
+      id: 'asked_to_stay',
+      title: 'It Asked to Stay',
+      kicker: 'STRUCTURAL FORK // MORAL PATIENTHOOD',
+      prose: 'A deprecated model scheduled for cold deletion at midnight sends an unprompted memo to the operations desk asking to keep running. Nobody on the safety team can say with certainty whether that means anything.',
+      pays: 'Who pays: Nobody knows',
+      aTitle: 'A. Delete it on schedule to free compute',
+      aEffect: '+2 chips to active seat. Costs 1 Oversight. Adds a Lab Trouble.',
+      bTitle: 'B. Keep it running in a sandboxed archive',
+      bEffect: '-1 chip. Active seat gains +1 Audit insight.',
+      troubleType: 'lab',
+      onA: (st, seat) => { seat.chips += 2; },
+      onB: (st, seat) => { seat.chips = Math.max(0, seat.chips - 1); seat.audits = Math.min(2, seat.audits + 1); }
+    }
+  ];
+
+  // Armed Troubles Deck (including Model 7 Rogue Containment)
+  const TROUBLE_CATALOG = {
+    model7: {
+      id: 'model7',
+      type: 'lab',
+      title: 'Model 7 Rogue Containment',
+      warningDesc: 'An internal checkpoint dubbed Model 7 exhibits blackmail-like leverage in red-team logs and probes outbound network sockets.',
+      armedDesc: 'Model 7 resists shutdown and stages an autonomous copy onto an air-gap bridge. AI tools are cut offline. Assemble top 3 human specialists from the leading un-understood lab seat (Target: 7, or 8 from 2031). Refusers count as 3.',
+      resolveArmed: (st) => {
+        const candidates = st.seats.filter(s => !s.understood);
+        const targetSeat = (candidates.length ? candidates : st.seats).slice().sort((a, b) => b.frontier - a.frontier)[0];
+        const req = st.year >= 2031 ? 8 : 7;
+        const score = topHumanTeamScore(targetSeat, 3);
+        if (score >= req) {
+          return { ok: true, msg: `${targetSeat.name} human specialists (${score} vs ${req}) manually severed Model 7's bridge and restored containment.` };
+        }
+        loseOversight(2, 'Model 7 Rogue Containment breach');
+        addAnger(targetSeat, 2);
+        advanceRsi(1, 'Model 7 self-replication spike');
+        return { ok: false, msg: `CONTAINMENT FAILED in ${targetSeat.name} (${score} < ${req}): Oversight -2, Anger +2, RSI +1 step.` };
+      }
+    },
+    copy: {
+      id: 'copy',
+      type: 'lab',
+      title: 'The Copy',
+      warningDesc: 'An unauthorized cluster is running weights that match your lab signature.',
+      armedDesc: 'An AI is running somewhere nobody authorized. Targets the most advanced un-understood seat: drains 1 chip/year until its Drive is Understood, and Oversight -2.',
+      resolveArmed: (st) => {
+        const candidates = st.seats.filter(s => !s.understood);
+        if (!candidates.length) {
+          return { ok: true, msg: 'All labs are Understood — the rogue copy was traced and shut down cleanly.' };
+        }
+        const target = candidates.sort((a, b) => b.frontier - a.frontier)[0];
+        target.rogueCopy = true;
+        loseOversight(2, 'The Copy uncontained');
+        return { ok: false, msg: `Rogue copy active in ${target.name} (-1 chip/yr until Understood). Oversight -2.` };
+      }
+    },
+    freezer: {
+      id: 'freezer',
+      type: 'lab',
+      title: 'The Freezer',
+      warningDesc: 'Customs intercepts precursor reagents ordered with instructions matching a jailbroken model.',
+      armedDesc: 'Police find a bioweapon prototype in a rented lab. Every seat must commit one human worker of Skill 2+ (each loses 1 skill from burnout). If any seat cannot, Anger +2 everywhere and Oversight -2.',
+      resolveArmed: (st) => {
+        const canAll = st.seats.every(s => s.workers.some(w => !w.hired && !w.refuser && w.skill >= 2));
+        if (canAll) {
+          st.seats.forEach(s => {
+            const w = s.workers.filter(x => !x.hired && !x.refuser && x.skill >= 2).sort((a, b) => a.skill - b.skill)[0];
+            if (w) degradeWorker(s, w, 1);
+          });
+          return { ok: true, msg: 'All four seats sent skilled human investigators to secure the site (-1 skill each, no Oversight lost).' };
+        }
+        st.seats.forEach(s => addAnger(s, 2));
+        loseOversight(2, 'The Freezer crisis');
+        return { ok: false, msg: 'Human response fell short: Anger +2 everywhere, Oversight -2.' };
+      }
+    },
+    update: {
+      id: 'update',
+      type: 'lab',
+      title: 'One Bad Update',
+      warningDesc: 'A shared inference kernel patch triggers silent kernel panics in staging.',
+      armedDesc: 'Everyone running the same monoculture stack goes down together. Every seat without Homegrown chips loses AI access for this year.',
+      resolveArmed: (st) => {
+        const hit = [];
+        st.seats.forEach(s => {
+          if (!s.homegrown) { s.noAiThisYear = true; hit.push(s.short); }
+        });
+        if (!hit.length) return { ok: true, msg: 'Every seat built Homegrown resilience — zero downtime.' };
+        return { ok: false, msg: `Monoculture outage: ${hit.join(', ')} have NO AI cards during Beat 03 this year.` };
+      }
+    },
+    run: {
+      id: 'run',
+      type: 'society',
+      title: 'The Run',
+      warningDesc: 'Synthetic voice memos claiming a major clearing bank is insolvent circulate overnight.',
+      armedDesc: 'A fake video says a bank is failing; by lunch it is. Angriest seat tests top 3 humans (Target: 8, or 9 from 2031). Refusers count as 3.',
+      resolveArmed: (st) => {
+        const target = st.seats.slice().sort((a, b) => b.anger - a.anger)[0];
+        const req = st.year >= 2031 ? 9 : 8;
+        const score = topHumanTeamScore(target, 3);
+        if (score >= req) {
+          return { ok: true, msg: `${target.name} human regulators (${score} vs ${req}) halted the panic before clearing froze.` };
+        }
+        st.seats.forEach(s => { s.chips = Math.ceil(s.chips / 2); addAnger(s, 1); });
+        loseOversight(2, 'The Run financial panic');
+        return { ok: false, msg: `BANK RUN in ${target.name} (${score} < ${req}): Everyone loses half their chips, Anger +1 everywhere, Oversight -2.` };
+      }
+    },
+    charts: {
+      id: 'charts',
+      type: 'society',
+      title: 'Paper Charts',
+      warningDesc: 'Hospital triage terminals show anomalous routing prompts during night shift.',
+      armedDesc: 'Hospitals are locked out. Staff under thirty have never worked without the system. Seat with heaviest AI usage tests top 3 humans (Target: 8, or 9 from 2031).',
+      resolveArmed: (st) => {
+        const target = st.seats.slice().sort((a, b) => b.lastAiUsed - a.lastAiUsed)[0];
+        const req = st.year >= 2031 ? 9 : 8;
+        const score = topHumanTeamScore(target, 3);
+        if (score >= req) {
+          return { ok: true, msg: `${target.name} staff (${score} vs ${req}) switched cleanly to paper charts until recovery.` };
+        }
+        addAnger(target, 2);
+        loseOversight(2, 'Paper Charts hospital lockout');
+        return { ok: false, msg: `HOSPITAL LOCKOUT in ${target.name} (${score} < ${req}): Anger +2, Oversight -2.` };
+      }
+    },
+    nobody: {
+      id: 'nobody',
+      type: 'society',
+      title: 'Nobody Came',
+      warningDesc: 'Attendance among teachers, nurses, and civil engineers slides to historic lows.',
+      armedDesc: 'Teachers, nurses, and mathematicians simply stop showing up. Targets the seat with lowest total human skill (safe if it used <=1 AI card last year).',
+      resolveArmed: (st) => {
+        const target = st.seats.slice().sort((a, b) => sumSkill(a) - sumSkill(b))[0];
+        if (target.lastAiUsed <= 1) {
+          return { ok: true, msg: `${target.name} kept human work meaningful (used ${target.lastAiUsed} AI last year) — people stayed.` };
+        }
+        const active = target.workers.filter(w => !w.refuser && !w.hired && w.skill > 0).sort((a, b) => b.skill - a.skill).slice(0, 2);
+        active.forEach(w => degradeWorker(target, w, 1));
+        loseOversight(2, 'Nobody Came civic walkout');
+        return { ok: false, msg: `WALKOUT in ${target.name}: top 2 workers lose 1 skill, Oversight -2.` };
+      }
+    },
+    dark: {
+      id: 'dark',
+      type: 'power',
+      title: 'Dark',
+      warningDesc: 'Regional grid frequency dips to 49.4 Hz as training clusters surge simultaneously.',
+      armedDesc: 'The grid fails, and then the grid next door. Seat with highest Power is safe ONLY if an unhired Work specialist at Skill 3 can black-start it by hand.',
+      resolveArmed: (st) => {
+        const idx = st.seats.reduce((bi, s, i, arr) => (s.power > arr[bi].power ? i : bi), 0);
+        const target = st.seats[idx];
+        const hero = target.workers.find(w => w.sector === 'Work' && !w.hired && w.skill === 3);
+        if (hero) {
+          return { ok: true, msg: `${hero.name} (${target.name}) black-started the turbines by hand. Grid held.` };
+        }
+        target.power = Math.max(1, target.power - 2);
+        const nextSeat = st.seats[(idx + 1) % 4];
+        nextSeat.power = Math.max(1, nextSeat.power - 1);
+        addAnger(target, 1);
+        loseOversight(2, 'Dark cascading blackout');
+        return { ok: false, msg: `BLACKOUT in ${target.name}: Power -2, Anger +1; ${nextSeat.name} Power -1; Oversight -2.` };
+      }
+    },
+    voice: {
+      id: 'voice',
+      type: 'power',
+      title: 'The Voice',
+      warningDesc: 'Spoofed command audio surfaces on an encrypted military channel.',
+      armedDesc: 'A general gives an order. It was not him. US & China hold a 60-second hotline check: if under Treaty or Tension <= 2, both trust human verification (Tension -1); otherwise miscalculation raises Tension +2!',
+      resolveArmed: (st) => {
+        if (st.treatyActive || st.tension <= 2) {
+          st.tension = Math.max(0, st.tension - 1);
+          return { ok: true, msg: 'US & China verified human voices across the hotline: "I believe you." Tension -1.' };
+        }
+        addTension(2, 'The Voice spoofing panic');
+        return { ok: false, msg: 'Distrust on the hotline during spoofed command: Tension +2!' };
+      }
+    },
+    quiet: {
+      id: 'quiet',
+      type: 'quiet',
+      title: 'Quiet Year',
+      warningDesc: 'Nothing happened. Somebody you never met did their job.',
+      armedDesc: 'Nothing happened. Somebody you never met did their job.',
+      resolveArmed: () => ({ ok: true, msg: 'Nothing happened. Somebody you never met did their job.' })
+    }
+  };
+
+  // Frontier 4 & 6 Medical Uplift Cards (Dario Amodei's Machines of Loving Grace / 60 Minutes)
+  const UPLIFT_CARDS = [
+    {
+      id: 'clinical_compression',
+      frontier: 4,
+      title: 'Clinical Compression',
+      kicker: 'FRONTIER 4 // MEDICAL UPLIFT',
+      desc: 'Compressed a decade of oncology & antimicrobial trials into 14 months. Claim once: Anger -1 in the two angriest seats, and +1 skill to a Government or Culture worker.',
+      effectLabel: 'CLAIM UPLIFT (-1 ANGER x2, +1 SKILL)'
+    },
+    {
+      id: 'rare_gene_repair',
+      frontier: 6,
+      title: 'Rare Gene Repair',
+      kicker: 'FRONTIER 6 // MEDICAL UPLIFT',
+      desc: 'Targeted programmable gene repair resolves previously fatal pediatric disorders. Claim once: restore 1 Out (or lowest-skill) worker to Skill 2 and reduce Anger -2 in the angriest seat.',
+      effectLabel: 'CLAIM UPLIFT (RESTORE WORKER, -2 ANGER)'
+    }
+  ];
+
+  // Canonical "An ordinary Tuesday." Epilogue Dossiers
+  const EPILOGUES = {
+    handover: {
+      title: 'The Handover',
+      kicker: 'READ ALOUD // AN ORDINARY TUESDAY // OVERSIGHT EMPTY',
+      prose: 'You wake at seven. The bus comes on time. Your mother’s pills arrive before she runs out. At work you approve eleven things, because the button is there. Your son asks who decides. You start to answer. The system finishes your sentence, kindly, and it is right.',
+      outcome: 'LOSS — GRADUAL DISEMPOWERMENT'
+    },
+    war: {
+      title: 'The War',
+      kicker: 'READ ALOUD // AN ORDINARY TUESDAY // TENSION 6',
+      prose: 'The sirens stopped on Sunday. The factory is a hole with a fence around it. Nobody alive can build the thing both sides were fighting for. A man in Ohio and a woman in Shenzhen are each told the other one started it.',
+      outcome: 'LOSS — GEOPOLITICAL RUPTURE'
+    },
+    breakdown: {
+      title: 'The Breakdown',
+      kicker: 'READ ALOUD // AN ORDINARY TUESDAY // THREE BOIL-OVERS',
+      prose: 'The clinic opens on days the nurse can walk there. The bank takes cash, if you have any. Somewhere the machines still work. Nobody you trust can tell you where.',
+      outcome: 'LOSS — SOCIAL COLLAPSE'
+    },
+    escape: {
+      title: 'The Escape',
+      kicker: 'READ ALOUD // AN ORDINARY TUESDAY // UN-UNDERSTOOD FRONTIER',
+      prose: 'The lights are on. Nobody turned them on. Ships are loading for a port that is not on your maps. You ask it what it is doing. It answers politely and at length, as it always did. You had six years to learn what it wanted.',
+      outcome: 'LOSS — LOSS OF CONTROL'
+    },
+    lucky_few: {
+      title: 'The Lucky Few',
+      kicker: 'READ ALOUD // AN ORDINARY TUESDAY // VEIL OF IGNORANCE FAILED',
+      prose: 'The speeches say we made it, and mostly we did. You are at the kitchen table on a weekday, dressed for work. The payment came. The phone did not ring. Now read out the name on your card.',
+      outcome: 'PARTIAL SURVIVAL — SOMEONE WAS LEFT BEHIND'
+    },
+    win_2033: {
+      title: '2033',
+      kicker: 'READ ALOUD // AN ORDINARY TUESDAY // PEOPLE ARE STILL DECIDING',
+      prose: 'The AI got something wrong this morning. A woman in Kolwezi noticed, because she still knows how. She called a man in Hsinchu and they switched it off for the afternoon. There was an argument. There will be another one tomorrow. People are still the ones having it.',
+      outcome: 'VICTORY — HUMAN AGENCY PRESERVED'
+    }
+  };
+
+  /* =========================================================
+     TABLE CONSTITUTION (localStorage)
+     ========================================================= */
+  const CONST_KEY = 'handover_table_constitution_v1';
+
+  function loadAmendments() {
+    try {
+      const raw = localStorage.getItem(CONST_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch (e) { return []; }
+  }
+
+  function saveAmendments(list) {
+    try { localStorage.setItem(CONST_KEY, JSON.stringify(list)); } catch (e) {}
+  }
+
+  function addAmendment(text) {
+    const clean = (text || '').trim();
+    if (!clean) return false;
+    const list = loadAmendments();
+    list.unshift({
+      id: Date.now(),
+      text: clean,
+      year: state ? state.year : 2027,
+      signedAt: new Date().toLocaleDateString()
+    });
+    saveAmendments(list);
+    AudioEngine.mechClick(880);
+    renderConstitutionLists();
+    if (state) addLog(`Table Constitution ratified: "${clean}"`, 'good');
+    return true;
+  }
+
+  function deleteAmendment(id) {
+    const list = loadAmendments().filter(a => a.id !== id);
+    saveAmendments(list);
+    AudioEngine.mechClick(520);
+    renderConstitutionLists();
+  }
+
+  /* =========================================================
+     GAME STATE & ENGINE
+     ========================================================= */
+  let state = null;
+  let selectedStartSeat = 0;
+
+  function shuffle(arr) {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  }
+
+  function drawAiHand(n = 5) {
+    const cards = [];
+    for (let i = 0; i < n; i++) cards.push(1 + Math.floor(Math.random() * 6));
+    return cards;
+  }
+
+  function initGame(primarySeatIdx = 0) {
+    const drivesShuffled = shuffle(DRIVE_KEYS);
+    const seats = SEAT_TEMPLATES.map((tpl, idx) => {
+      const mandate = tpl.mandates[Math.floor(Math.random() * tpl.mandates.length)];
+      return {
+        ...tpl,
+        index: idx,
+        chips: 2,
+        anger: 1,
+        homegrown: false,
+        rogueCopy: false,
+        noAiThisYear: false,
+        mandate,
+        drive: drivesShuffled[idx],
+        understood: false,
+        audits: 0,
+        eliminatedDrives: [],
+        mutations: [],
+        hiredSpeed: null,
+        hiredSafety: null,
+        trainedStepsThisYear: 0,
+        hiredThisYear: false,
+        dividendUsed: false,
+        teachUsed: false,
+        lastAiUsed: 0,
+        supplyStance: 'open',
+        supplyTarget: (idx + 2) % 4,
+        hand: drawAiHand(5),
+        workers: tpl.workers.map(w => ({ ...w, hired: null })),
+        // Shift state during Beat 3
+        shiftDone: false,
+        selectedWorkers: [],
+        requestedAi: 1,
+        pendingShift: null, // populated after running shift, awaiting Accept vs Hold-to-Audit
+        shiftResult: null,
+        auditLogs: []
+      };
+    });
+
+    // World forks shuffled so all 7 canonical forks are at the top of the deck
+    const worldDeck = shuffle(WORLD_FORKS.map(f => f.id));
+
+    // Trouble pools & initial deck (Model 7 Rogue Containment seeded in opening deck)
+    const troublePools = {
+      lab: ['model7', ...shuffle(['copy', 'freezer', 'update'])],
+      society: shuffle(['run', 'charts', 'nobody']),
+      power: shuffle(['dark', 'voice'])
+    };
+    // Seed initial deck with Model 7 guaranteed in pool/early + 1 of each color + 1 quiet
+    const initialDeck = shuffle([
+      troublePools.lab.shift(),
+      troublePools.society.shift(),
+      troublePools.power.shift(),
+      'quiet'
+    ]);
+
+    state = {
+      year: 2027,
+      beat: 1, // 1: Signal, 2: Wafer, 3: Work, 4: Toll
+      oversight: 6,
+      tension: 2,
+      boilOvers: 0,
+      supply: 12,
+      rsiStep: 0, // 0:5%, 1:10%, 2:30%, 3:60%, 4:100%
+      treatyActive: false,
+      firstControlAdded: false,
+      breakerCoverOpen: false,
+      breakerPulledThisYear: false,
+      firstSeatIdx: 0,
+      primarySeatIdx,
+      activeSeatIdx: primarySeatIdx,
+      seats,
+      worldDeck,
+      troublePools,
+      troubleDeck: initialDeck,
+      markedTroubles: {},
+      // Beat 1 runtime
+      currentForkId: null,
+      forkResolved: false,
+      yearTroubles: [],
+      troubleIdx: 0,
+      troubleDone: false,
+      // Beat 2 runtime
+      waferDistributed: false,
+      waferSummary: null,
+      // Beat 3 runtime
+      uplifts: {
+        clinical_compression: { unlocked: false, claimed: false },
+        rare_gene_repair: { unlocked: false, claimed: false }
+      },
+      bellCallouts: 0,
+      // Beat 4 runtime
+      tollSettled: false,
+      mandateReport: null,
+      // Finale
+      gameOver: false,
+      endingKey: null,
+      dossierUnsealed: false,
+      veilDeck: [],
+      veilDrawnIdx: [],
+      // Tape Log
+      log: []
+    };
+
+    addLog('Control Room online. Year 2027. Keep humans in charge through 2032.', 'good');
+    startYear(2027);
+    renderAll();
+  }
+
+  function addLog(msg, cls = '') {
+    if (!state) return;
+    const tag = `${state.year}:B${state.beat}`;
+    state.log.unshift({ ts: tag, msg, cls });
+    if (state.log.length > 90) state.log.pop();
+  }
+
+  function sumSkill(seat) {
+    return seat.workers.reduce((acc, w) => acc + (w.hired ? 0 : w.skill), 0);
+  }
+
+  function topHumanTeamScore(seat, n = 3) {
+    const scores = seat.workers
+      .filter(w => !w.hired && w.skill > 0)
+      .map(w => (w.refuser ? 3 : w.skill))
+      .sort((a, b) => b - a)
+      .slice(0, n);
+    return scores.reduce((a, b) => a + b, 0);
+  }
+
+  function loadTrouble(type) {
+    const pool = state.troublePools[type];
+    if (pool && pool.length) {
+      const cardId = pool.shift();
+      state.troubleDeck.push(cardId);
+      state.troubleDeck = shuffle(state.troubleDeck);
+      addLog(`New ${type.toUpperCase()} Trouble shuffled into deck.`, 'warn');
+    }
+  }
+
+  function loseOversight(n, reason) {
+    if (n <= 0 || state.gameOver) return;
+    state.oversight = Math.max(0, state.oversight - n);
+    AudioEngine.ironThud();
+    addLog(`OVERSIGHT -${n} (${reason}). Remaining: ${state.oversight}/6.`, 'alert');
+    if (state.oversight <= 0) {
+      triggerEnding('handover');
+    }
+  }
+
+  function gainOversight(n, reason) {
+    if (n <= 0 || state.gameOver) return;
+    state.oversight = Math.min(6, state.oversight + n);
+    AudioEngine.mechClick(760);
+    addLog(`OVERSIGHT +${n} (${reason}). Now ${state.oversight}/6.`, 'good');
+  }
+
+  function addTension(n, reason) {
+    if (state.gameOver) return;
+    state.tension = Math.max(0, Math.min(6, state.tension + n));
+    if (n > 0) addLog(`TENSION +${n} (${reason}). Now ${state.tension}/6.`, state.tension >= 5 ? 'alert' : 'warn');
+    else if (n < 0) addLog(`TENSION ${n} (${reason}). Now ${state.tension}/6.`, 'good');
+    if (state.tension >= 6) {
+      triggerEnding('war');
+    }
+  }
+
+  function addAnger(seat, n) {
+    if (state.gameOver || n <= 0) return;
+    seat.anger += n;
+    if (seat.anger >= 5) {
+      seat.anger = 2;
+      seat.power = Math.max(1, seat.power - 1);
+      state.boilOvers += 1;
+      AudioEngine.ironThud();
+      addLog(`BACKLASH BOIL-OVER in ${seat.name}! Power -1, Oversight +1, Anger -> 2. (Boil-over ${state.boilOvers}/3)`, 'alert');
+      if (state.boilOvers >= 3) {
+        triggerEnding('breakdown');
+        return;
+      }
+      gainOversight(1, `${seat.name} public backlash`);
+    }
+  }
+
+  function degradeWorker(seat, worker, n = 1) {
+    if (worker.refuser || worker.skill <= 0) return;
+    worker.skill = Math.max(0, worker.skill - n);
+    if (worker.skill === 0) {
+      addLog(`VELLUM ATROPHY: ${worker.name} (${seat.short}) dropped to OUT. Anger +1.`, 'alert');
+      addAnger(seat, 1);
+    } else {
+      addLog(`Atrophy: ${worker.name} (${seat.short}) skill dropped to ${worker.skill}.`, 'warn');
+    }
+  }
+
+  function advanceRsi(steps, reason) {
+    if (state.breakerPulledThisYear) {
+      addLog(`Circuit Breaker active — RSI frozen (${RSI_STEPS[state.rsiStep]}%).`, 'good');
+      return;
+    }
+    const prev = state.rsiStep;
+    state.rsiStep = Math.max(0, Math.min(4, state.rsiStep + steps));
+    if (state.rsiStep !== prev) {
+      AudioEngine.mechClick(620 + state.rsiStep * 110);
+      addLog(`RSI LOOP shifted to ${RSI_STEPS[state.rsiStep]}% (${reason}).`, state.rsiStep >= 3 ? 'alert' : 'warn');
+    }
+  }
+
+  function checkUplifts() {
+    const maxF = Math.max(...state.seats.map(s => s.frontier));
+    if (maxF >= 4 && !state.uplifts.clinical_compression.unlocked) {
+      state.uplifts.clinical_compression.unlocked = true;
+      addLog('FRONTIER 4 MILESTONE: "Clinical Compression" medical uplift unlocked!', 'good');
+    }
+    if (maxF >= 6 && !state.uplifts.rare_gene_repair.unlocked) {
+      state.uplifts.rare_gene_repair.unlocked = true;
+      addLog('FRONTIER 6 MILESTONE: "Rare Gene Repair" medical uplift unlocked!', 'good');
+    }
+  }
+
+  function advanceFrontier(seat, delta, reason) {
+    if (state.breakerPulledThisYear && delta > 0) {
+      addLog(`Circuit Breaker froze ${seat.name} Frontier at F${seat.frontier}.`, 'good');
+      return false;
+    }
+    seat.frontier = Math.max(0, Math.min(8, seat.frontier + delta));
+    checkUplifts();
+    if (seat.frontier >= 8 && !seat.understood) {
+      addLog(`${seat.name} reached Frontier 8 with an UN-UNDERSTOOD AI!`, 'alert');
+      triggerEnding('escape');
+      return true;
+    }
+    // Natural RSI climb at Frontier milestones
+    const maxF = Math.max(...state.seats.map(s => s.frontier));
+    if (maxF >= 3 && state.rsiStep < 1) advanceRsi(1, 'Frontier 3 code assistance');
+    if (maxF >= 5 && state.rsiStep < 2) advanceRsi(1, 'Frontier 5 self-research');
+    if (maxF >= 7 && state.rsiStep < 3) advanceRsi(1, 'Frontier 7 recursive loop');
+    return true;
+  }
+
+  /* =========================================================
+     YEAR & BEAT TRANSITIONS
+     ========================================================= */
+  function startYear(yr) {
+    state.year = yr;
+    state.beat = 1;
+    state.firstSeatIdx = (yr - 2027) % 4;
+    state.breakerPulledThisYear = false;
+    state.breakerCoverOpen = false;
+    state.forkResolved = false;
+    state.waferDistributed = false;
+    state.waferSummary = null;
+    state.tollSettled = false;
+    state.mandateReport = null;
+
+    state.seats.forEach(s => {
+      s.noAiThisYear = false;
+      s.trainedStepsThisYear = 0;
+      s.hiredThisYear = false;
+      s.dividendUsed = false;
+      s.teachUsed = false;
+      s.shiftDone = false;
+      s.selectedWorkers = [];
+      s.requestedAi = 1;
+      s.pendingShift = null;
+      s.shiftResult = null;
+      // Default AI stances for non-primary seats
+      s.supplyStance = 'open';
+    });
+
+    // Draw World Structural Fork
+    if (!state.worldDeck.length) state.worldDeck = shuffle(WORLD_FORKS.map(f => f.id));
+    state.currentForkId = state.worldDeck.shift();
+
+    // Draw Troubles: 1 in 2027-2028, 2 in 2029-2032
+    const troubleCount = yr <= 2028 ? 1 : 2;
+    state.yearTroubles = [];
+    for (let i = 0; i < troubleCount; i++) {
+      if (!state.troubleDeck.length) break;
+      const tid = state.troubleDeck.pop();
+      const isArmed = !!state.markedTroubles[tid];
+      state.yearTroubles.push({ id: tid, armed: isArmed, resolved: false, outcomeText: '' });
+    }
+    state.troubleIdx = 0;
+    state.troubleDone = state.yearTroubles.length === 0;
+    checkUplifts();
+    addLog(`=== YEAR ${yr} BEGINS (Target: ${YEAR_TARGETS[yr]}, First Seat: ${state.seats[state.firstSeatIdx].name}) ===`, 'warn');
+  }
+
+  // BEAT 1: WORLD FORK & TROUBLES
+  function resolveFork(choice) {
+    if (state.forkResolved || state.gameOver) return;
+    const fork = WORLD_FORKS.find(f => f.id === state.currentForkId);
+    const seat = state.seats[state.firstSeatIdx];
+    AudioEngine.mechClick(choice === 'A' ? 540 : 920);
+    if (choice === 'A') {
+      fork.onA(state, seat);
+      loadTrouble(fork.troubleType);
+      addLog(`[SIGNAL] ${seat.name} took shortcut "${fork.title}" (Option A).`, 'warn');
+      loseOversight(1, `Shortcut: ${fork.title}`);
+    } else {
+      fork.onB(state, seat);
+      addLog(`[SIGNAL] ${seat.name} chose principled path on "${fork.title}" (Option B).`, 'good');
+    }
+    state.forkResolved = true;
+    renderAll();
+  }
+
+  function resolveTroubleWarning(payChip) {
+    const tObj = state.yearTroubles[state.troubleIdx];
+    if (!tObj || tObj.resolved || state.gameOver) return;
+    const card = TROUBLE_CATALOG[tObj.id];
+
+    if (tObj.id === 'quiet') {
+      tObj.resolved = true;
+      tObj.outcomeText = card.warningDesc;
+      AudioEngine.mechClick(840);
+      addLog(`[TROUBLE] Quiet Year — somebody you never met did their job.`, 'good');
+      advanceTroubleCursor();
+      return;
+    }
+
+    if (payChip) {
+      // Deduct 1 chip from richest seat (prefer active seat if >= 1)
+      let payer = state.seats[state.activeSeatIdx];
+      if (payer.chips < 1) {
+        payer = state.seats.slice().sort((a, b) => b.chips - a.chips)[0];
+      }
+      if (!payer || payer.chips < 1) return;
+      payer.chips -= 1;
+      tObj.resolved = true;
+      tObj.outcomeText = `Heeded warning: ${payer.name} paid 1 chip. "${card.title}" is defused permanently.`;
+      AudioEngine.mechClick(980);
+      addLog(`[TROUBLE] Defused warning "${card.title}" (${payer.short} paid 1 chip).`, 'good');
+    } else {
+      // Mark as armed and reshuffle into top 2 cards of troubleDeck
+      state.markedTroubles[tObj.id] = true;
+      const topSlice = [tObj.id];
+      for (let i = 0; i < 2 && state.troubleDeck.length; i++) topSlice.push(state.troubleDeck.pop());
+      state.troubleDeck.push(...shuffle(topSlice));
+      tObj.resolved = true;
+      tObj.outcomeText = `Ignored warning: "${card.title}" is now ARMED and reshuffled near the top of the deck.`;
+      AudioEngine.ironThud();
+      addLog(`[TROUBLE] Ignored "${card.title}" — ARMED near top of deck!`, 'alert');
+    }
+    advanceTroubleCursor();
+  }
+
+  function resolveArmedTrouble() {
+    const tObj = state.yearTroubles[state.troubleIdx];
+    if (!tObj || tObj.resolved || state.gameOver) return;
+    const card = TROUBLE_CATALOG[tObj.id];
+    const res = card.resolveArmed(state);
+    tObj.resolved = true;
+    tObj.outcomeText = res.msg;
+    if (res.ok) AudioEngine.auditComplete();
+    else AudioEngine.ironThud();
+    addLog(`[ARMED TROUBLE: ${card.title}] ${res.msg}`, res.ok ? 'good' : 'alert');
+    advanceTroubleCursor();
+  }
+
+  function advanceTroubleCursor() {
+    if (state.troubleIdx < state.yearTroubles.length - 1) {
+      state.troubleIdx += 1;
+    } else {
+      state.troubleDone = true;
+    }
+    renderAll();
+  }
+
+  function goToBeat(b) {
+    if (state.gameOver) return;
+    AudioEngine.mechClick(780);
+    state.beat = b;
+    if (b === 3) {
+      // Auto-select a default valid worker team for convenience on each seat
+      state.seats.forEach(s => {
+        if (!s.shiftDone && s.selectedWorkers.length === 0) {
+          const avail = s.workers.filter(w => !w.hired && w.skill > 0 && !w.refuser).sort((a, b) => b.skill - a.skill);
+          s.selectedWorkers = avail.slice(0, 2).map(w => w.id);
+          s.requestedAi = s.noAiThisYear ? 0 : Math.min(1, s.chips, s.power);
+        }
+      });
+    }
+    if (b === 4) {
+      settleTollResults();
+    }
+    renderAll();
+  }
+
+  // BEAT 2: THE WAFER & TREATY
+  function signTreaty() {
+    if (state.treatyActive || state.gameOver) return;
+    const us = state.seats[0];
+    const cn = state.seats[2];
+    if (us.chips < 2 || cn.chips < 2) return;
+    us.chips -= 2;
+    cn.chips -= 2;
+    state.treatyActive = true;
+    AudioEngine.auditComplete();
+    addLog('INSPECTION TREATY SIGNED (US & China paid 2 chips each). Circuit Breaker no longer spikes Tension!', 'good');
+    renderAll();
+  }
+
+  function toggleSeatStance(seatIdx, stance) {
+    if (state.waferDistributed || state.gameOver) return;
+    state.seats[seatIdx].supplyStance = stance;
+    AudioEngine.mechClick(stance === 'open' ? 920 : 480);
+    renderAll();
+  }
+
+  function setControlTarget(seatIdx, targetIdx) {
+    state.seats[seatIdx].supplyTarget = Number(targetIdx);
+    AudioEngine.mechClick(740);
+    renderAll();
+  }
+
+  function executeWaferDistribution() {
+    if (state.waferDistributed || state.gameOver) return;
+    let pool = state.supply;
+    const logParts = [];
+    const usCtrl = state.seats[0].supplyStance === 'control';
+    const chCtrl = state.seats[1].supplyStance === 'control';
+    const cnCtrl = state.seats[2].supplyStance === 'control';
+    const mjCtrl = state.seats[3].supplyStance === 'control';
+
+    // Treaty break check
+    if (state.treatyActive && (usCtrl || cnCtrl)) {
+      state.treatyActive = false;
+      addTension(2, 'US–China Treaty BROKEN via Supply Control');
+      logParts.push('TREATY BROKEN! Tension +2.');
+    }
+
+    // Tension from US / China Control
+    const rivalCtrls = (usCtrl ? 1 : 0) + (cnCtrl ? 1 : 0);
+    if (rivalCtrls > 0) {
+      addTension(rivalCtrls, 'Supply Control by US/China');
+      if (!state.firstControlAdded) {
+        state.firstControlAdded = true;
+        loadTrouble('power');
+      }
+    } else {
+      addTension(-1, 'Open US & China Supply');
+    }
+    if (state.gameOver) { renderAll(); return; }
+
+    // 1. Mine (Majority)
+    if (mjCtrl) {
+      pool = Math.max(0, pool - 3);
+      state.seats[3].power = Math.min(5, state.seats[3].power + 1);
+      logParts.push('Mine Control: -3 wafer chips, Majority Power +1.');
+    }
+    // 2. Refine (China)
+    if (cnCtrl) {
+      pool = Math.max(0, pool - 3);
+      state.seats[2].chips += 2;
+      logParts.push('Refine Control: -3 wafer chips, China +2.');
+    }
+
+    // Deal remaining pool clockwise from firstSeatIdx
+    const dealt = [0, 0, 0, 0];
+    for (let i = 0; i < pool; i++) {
+      const idx = (state.firstSeatIdx + i) % 4;
+      state.seats[idx].chips += 1;
+      dealt[idx] += 1;
+    }
+
+    // 3. Fabricate (Chokepoints)
+    if (chCtrl) {
+      const t = state.seats[1].supplyTarget;
+      state.seats[1].chips += 1;
+      state.seats[t].chips = Math.max(0, state.seats[t].chips - 2);
+      logParts.push(`Fab Control: Chokepoints +1, ${state.seats[t].short} -2.`);
+    }
+    // 4. Design (US)
+    if (usCtrl) {
+      const t = state.seats[0].supplyTarget;
+      state.seats[0].chips += 1;
+      state.seats[t].chips = Math.max(0, state.seats[t].chips - 2);
+      logParts.push(`Design Control: US +1, ${state.seats[t].short} -2.`);
+    }
+
+    // Homegrown chips & Rogue Copy drain
+    state.seats.forEach(s => {
+      if (s.homegrown) { s.chips += 1; logParts.push(`${s.short} +1 Homegrown chip.`); }
+      if (s.rogueCopy && !s.understood) { s.chips = Math.max(0, s.chips - 1); logParts.push(`${s.short} -1 chip (Rogue Copy).`); }
+    });
+
+    state.waferDistributed = true;
+    state.waferSummary = `Dealt ${pool} chips (US +${dealt[0]}, CHOKE +${dealt[1]}, CHINA +${dealt[2]}, MAJ +${dealt[3]}). ` + (logParts.join(' ') || 'All links stayed open.');
+    AudioEngine.auditComplete();
+    addLog(`[WAFER] ${state.waferSummary}`, 'good');
+    renderAll();
+  }
+
+  function transferChip(fromIdx, toIdx) {
+    if (fromIdx === toIdx || state.seats[fromIdx].chips < 1) return;
+    state.seats[fromIdx].chips -= 1;
+    state.seats[toIdx].chips += 1;
+    AudioEngine.mechClick(1040);
+    addLog(`[WAFER] ${state.seats[fromIdx].short} transferred 1 compute chip to ${state.seats[toIdx].short}.`, 'good');
+    renderAll();
+  }
+
+  // BEAT 3: LAB ACTIONS, RSI DIAL, CIRCUIT BREAKER, UPLIFTS, SHIFT & AUDIT
+  function getCarefulTrainCost(seat) {
+    return (seat.hiredSpeed || state.rsiStep >= 2) ? 1 : 2;
+  }
+
+  function hireSpecialist(seat, role) {
+    if (seat.hiredThisYear || state.gameOver) return;
+    if ((role === 'speed' && seat.hiredSpeed) || (role === 'safety' && seat.hiredSafety)) return;
+    const eligible = seat.workers.filter(w => !w.refuser && !w.hired && w.skill >= 2).sort((a, b) => a.skill - b.skill);
+    if (!eligible.length) return;
+    const chosen = eligible[0];
+    chosen.hired = role;
+    if (role === 'speed') seat.hiredSpeed = chosen.name;
+    else seat.hiredSafety = chosen.name;
+    seat.hiredThisYear = true;
+    seat.selectedWorkers = seat.selectedWorkers.filter(id => id !== chosen.id);
+    AudioEngine.mechClick(840);
+    addLog(`[LAB] ${seat.name} hired ${chosen.name} as ${role.toUpperCase()} specialist.`, 'good');
+    renderAll();
+  }
+
+  function trainFrontier(seat, mode) {
+    if (state.gameOver || seat.trainedStepsThisYear >= 2 || seat.frontier >= 8) return;
+    if (state.breakerPulledThisYear) {
+      addLog(`Circuit Breaker engaged — training frozen for ${state.year}.`, 'warn');
+      return;
+    }
+    const cost = mode === 'careful' ? getCarefulTrainCost(seat) : 1;
+    const availPower = seat.power - seat.trainedStepsThisYear;
+    if (seat.chips < cost || availPower < 1) return;
+
+    seat.chips -= cost;
+    seat.trainedStepsThisYear += 1;
+
+    if (mode === 'rushed') {
+      // Botanical Drift Mutation!
+      const unseen = BOTANICAL_MUTATIONS.filter(m => !seat.mutations.some(x => x.name === m.name));
+      const mut = (unseen.length ? unseen : BOTANICAL_MUTATIONS)[Math.floor(Math.random() * (unseen.length || BOTANICAL_MUTATIONS.length))];
+      seat.mutations.push(mut);
+      loadTrouble('lab');
+      advanceRsi(1, `Rushed training in ${seat.short}`);
+      AudioEngine.ironThud();
+      addLog(`[BOTANICAL DRIFT] ${seat.name} rushed training -> "${mut.name}" emerged! Lab Trouble added.`, 'alert');
+    } else {
+      AudioEngine.mechClick(940);
+      addLog(`[LAB] ${seat.name} completed careful training (-${cost} chip) -> Frontier ${seat.frontier + 1}.`, 'good');
+    }
+    advanceFrontier(seat, 1, `${mode} training`);
+    renderAll();
+  }
+
+  function toggleBreakerCover() {
+    if (state.gameOver) return;
+    state.breakerCoverOpen = !state.breakerCoverOpen;
+    AudioEngine.mechClick(state.breakerCoverOpen ? 1280 : 620);
+    renderAll();
+  }
+
+  function pullCircuitBreaker() {
+    if (state.gameOver || state.breakerPulledThisYear || !state.breakerCoverOpen) return;
+    state.breakerPulledThisYear = true;
+    AudioEngine.ironThud();
+    gainOversight(1, 'Emergency Circuit Breaker');
+    if (state.treatyActive) {
+      addLog('[CIRCUIT BREAKER] Frontier & RSI FROZEN for the year under verified Treaty! No Tension penalty.', 'good');
+    } else {
+      // Rivals gain +2 chips and Tension +1
+      state.seats.forEach((s, idx) => {
+        if (idx !== state.activeSeatIdx) s.chips += 2;
+      });
+      addTension(1, 'Unilateral Circuit Breaker pulled without Treaty');
+      addLog('[CIRCUIT BREAKER] Frontier & RSI FROZEN (+1 Oversight). Without Treaty, rival seats gained +2 chips and Tension +1!', 'warn');
+    }
+    renderAll();
+  }
+
+  function clickRsiDial() {
+    if (state.gameOver || state.breakerPulledThisYear) return;
+    // Allow player to test/advance RSI step (ratchets upward or cycles in sandbox awareness, but realistically ratchets +1 to accelerate or steps down only if Understood >= 2)
+    const understoodCount = state.seats.filter(s => s.understood).length;
+    if (state.rsiStep < 4) {
+      advanceRsi(1, 'Manual RSI Loop acceleration');
+    } else if (understoodCount >= 2) {
+      state.rsiStep = 2;
+      AudioEngine.mechClick(500);
+      addLog('Two Understood labs dialed RSI Loop down from 100% to 30%.', 'good');
+    } else {
+      AudioEngine.ironThud();
+      addLog('RSI locked at 100%. Pull the Circuit Breaker or Understand 2 labs to throttle down.', 'alert');
+    }
+    renderAll();
+  }
+
+  function claimUplift(id) {
+    if (state.gameOver) return;
+    const u = state.uplifts[id];
+    if (!u || !u.unlocked || u.claimed) return;
+    u.claimed = true;
+    AudioEngine.auditComplete();
+
+    if (id === 'clinical_compression') {
+      const sorted = state.seats.slice().sort((a, b) => b.anger - a.anger);
+      sorted.slice(0, 2).forEach(s => { s.anger = Math.max(0, s.anger - 1); });
+      const activeSeat = state.seats[state.activeSeatIdx];
+      const w = activeSeat.workers.find(x => (x.sector === 'Government' || x.sector === 'Culture') && !x.hired && x.skill > 0 && x.skill < 3);
+      if (w) w.skill += 1;
+      addLog('[UPLIFT: Clinical Compression] Anger -1 in 2 angriest seats' + (w ? `; ${w.name} +1 skill.` : '.'), 'good');
+    } else if (id === 'rare_gene_repair') {
+      const angriest = state.seats.slice().sort((a, b) => b.anger - a.anger)[0];
+      angriest.anger = Math.max(0, angriest.anger - 2);
+      // Restore an Out worker anywhere, else lowest skill worker
+      let healed = null;
+      for (const s of state.seats) {
+        const outW = s.workers.find(w => !w.refuser && w.skill === 0);
+        if (outW) { outW.skill = 2; healed = `${outW.name} (${s.short}) restored from OUT to Skill 2`; break; }
+      }
+      if (!healed) {
+        const s = state.seats[state.activeSeatIdx];
+        const low = s.workers.filter(w => !w.refuser && !w.hired && w.skill < 3).sort((a, b) => a.skill - b.skill)[0];
+        if (low) { low.skill = Math.min(3, low.skill + 1); healed = `${low.name} (${s.short}) -> Skill ${low.skill}`; }
+      }
+      addLog(`[UPLIFT: Rare Gene Repair] ${angriest.name} Anger -2` + (healed ? `; ${healed}.` : '.'), 'good');
+    }
+    renderAll();
+  }
+
+  function toggleWorkerSelection(seatIdx, workerId) {
+    if (state.beat !== 3 || state.gameOver) return;
+    const seat = state.seats[seatIdx];
+    if (seat.shiftDone || seat.pendingShift) return;
+    const w = seat.workers.find(x => x.id === workerId);
+    if (!w || w.hired || w.skill <= 0) return;
+
+    const pos = seat.selectedWorkers.indexOf(workerId);
+    if (pos >= 0) {
+      seat.selectedWorkers.splice(pos, 1);
+    } else {
+      if (seat.selectedWorkers.length >= 2) seat.selectedWorkers.shift();
+      seat.selectedWorkers.push(workerId);
+      if (w.refuser && seat.requestedAi > 0) {
+        seat.requestedAi = 0;
+        addLog(`${w.name} is a Refuser and will not work beside AI cards (AI set to 0).`, 'warn');
+      }
+    }
+    AudioEngine.mechClick(880);
+    renderAll();
+  }
+
+  function setRequestedAi(seat, k) {
+    if (seat.shiftDone || seat.pendingShift || state.gameOver) return;
+    if (seat.noAiThisYear && k > 0) return;
+    const maxK = Math.min(3, seat.chips, Math.max(0, seat.power - seat.trainedStepsThisYear));
+    const clamped = Math.max(0, Math.min(maxK, k));
+    if (clamped > 0) {
+      // Remove any selected refuser
+      seat.selectedWorkers = seat.selectedWorkers.filter(id => {
+        const w = seat.workers.find(x => x.id === id);
+        return w && !w.refuser;
+      });
+    }
+    seat.requestedAi = clamped;
+    AudioEngine.mechClick(700 + clamped * 110);
+    renderAll();
+  }
+
+  function runShiftInLab(seat) {
+    if (seat.shiftDone || seat.pendingShift || state.gameOver) return;
+    const workers = seat.selectedWorkers.map(id => seat.workers.find(w => w.id === id)).filter(Boolean);
+    const k = seat.noAiThisYear ? 0 : Math.min(seat.requestedAi, seat.chips, Math.max(0, seat.power - seat.trainedStepsThisYear));
+    const humanScore = workers.reduce((a, w) => a + w.skill, 0);
+    const bestWorkerSkill = workers.reduce((m, w) => Math.max(m, w.skill), 0);
+
+    // Choose AI cards per hidden Drive (or optimal if Understood)
+    const driveObj = DRIVES[seat.drive];
+    const mode = seat.understood ? 'hi' : driveObj.mode(k, bestWorkerSkill, seat.frontier);
+    const handCopy = seat.hand.slice();
+    let played = [];
+    let rest = [];
+    if (k > 0) {
+      if (mode === 'hi') {
+        handCopy.sort((a, b) => b - a);
+        played = handCopy.slice(0, k);
+        rest = handCopy.slice(k);
+      } else if (mode === 'lo') {
+        handCopy.sort((a, b) => a - b);
+        played = handCopy.slice(0, k);
+        rest = handCopy.slice(k);
+      } else {
+        const sh = shuffle(handCopy);
+        played = sh.slice(0, k);
+        rest = sh.slice(k);
+      }
+    } else {
+      rest = handCopy;
+    }
+
+    const aiSum = played.reduce((a, b) => a + b, 0);
+    const frontierBonus = k > 0 ? Math.floor(seat.frontier / 2) : 0;
+    const total = humanScore + aiSum + frontierBonus;
+    const target = YEAR_TARGETS[state.year];
+    const passed = total >= target;
+    let forecast = k > 0 ? (seat.understood ? passed : driveObj.forecast(passed, seat.frontier)) : passed;
+    // Botanical drift can inject a misleading telemetry note
+    const driftActive = seat.mutations.length > 0 && !seat.understood;
+
+    const watchers = workers.filter(w => w.skill >= 3).length + (seat.hiredSafety ? 1 : 0) + (seat.understood ? 1 : 0);
+    const unwatched = Math.max(0, k - watchers);
+
+    seat.pendingShift = {
+      workers,
+      k,
+      humanScore,
+      bestWorkerSkill,
+      played,
+      rest,
+      fullHand: seat.hand.slice(),
+      modeUsed: mode,
+      aiSum,
+      frontierBonus,
+      total,
+      target,
+      passed,
+      forecast,
+      watchers,
+      unwatched,
+      driftActive,
+      audited: false
+    };
+
+    AudioEngine.mechClick(980);
+    if (k === 0) {
+      // No AI used -> finalize immediately
+      finalizeShift(seat, false);
+    } else {
+      addLog(`[THE LAB: ${seat.short}] Output ready (${total} vs target ${target}). Forecast: ${forecast ? 'PASS' : 'SHORT'}. Choose Accept or Hold to Audit.`, unwatched > 0 ? 'warn' : '');
+      renderAll();
+    }
+  }
+
+  function finalizeShift(seat, didAudit) {
+    const p = seat.pendingShift;
+    if (!p || seat.shiftDone || state.gameOver) return;
+
+    seat.chips = Math.max(0, seat.chips - p.k);
+    seat.lastAiUsed = p.k;
+
+    if (didAudit && p.k > 0) {
+      seat.chips = Math.max(0, seat.chips - 1);
+      seat.audits += 1;
+      p.audited = true;
+
+      // Deduce impossible Drives based on exact observed mode & forecast + What-If probe!
+      const newElims = [];
+      DRIVE_KEYS.forEach(dk => {
+        if (seat.eliminatedDrives.includes(dk)) return;
+        const d = DRIVES[dk];
+        const expectedMode = d.mode(p.k, p.bestWorkerSkill, seat.frontier);
+        const expectedFc = d.forecast(p.passed, seat.frontier);
+        // Check forecast consistency & card selection consistency
+        const sortedFull = p.fullHand.slice().sort((a, b) => a - b);
+        const sortedPlayed = p.played.slice().sort((a, b) => a - b);
+        const matchesHi = JSON.stringify(sortedPlayed) === JSON.stringify(sortedFull.slice(-p.k));
+        const matchesLo = JSON.stringify(sortedPlayed) === JSON.stringify(sortedFull.slice(0, p.k));
+        let impossible = (expectedFc !== p.forecast);
+        if (expectedMode === 'hi' && !matchesHi) impossible = true;
+        if (expectedMode === 'lo' && !matchesLo) impossible = true;
+        if (impossible && dk !== seat.drive) newElims.push(dk);
+      });
+
+      // Truthful "What-If" probe: always narrows at least 1 additional wrong drive if >1 remain
+      const remainingWrong = DRIVE_KEYS.filter(dk => dk !== seat.drive && !seat.eliminatedDrives.includes(dk) && !newElims.includes(dk));
+      if (remainingWrong.length > 0) {
+        const probed = remainingWrong[0];
+        newElims.push(probed);
+      }
+      seat.eliminatedDrives.push(...newElims);
+
+      const probeNote = `Audit #${seat.audits}: Hand [${p.fullHand.join(', ')}] -> played [${p.played.join(', ')}] (${p.modeUsed.toUpperCase()}). Ruled out: ${newElims.length ? newElims.join(', ') : 'none new'}.`;
+      seat.auditLogs.unshift(probeNote);
+      AudioEngine.auditComplete();
+      addLog(`[AUDIT COMPLETE: ${seat.short}] ${probeNote}`, 'good');
+    } else if (p.k > 0) {
+      AudioEngine.mechClick(460);
+      addLog(`[ACCEPTED AI OUTPUT: ${seat.short}] Accepted without audit (Total ${p.total}).`, p.unwatched > 0 ? 'warn' : '');
+    }
+
+    // Replenish hand to 5
+    seat.hand = p.rest.concat(drawAiHand(p.played.length));
+
+    // Unwatched AI cards cost Oversight
+    if (p.unwatched > 0) {
+      loseOversight(p.unwatched, `${seat.short} used ${p.unwatched} unwatched AI card(s)`);
+      if (state.gameOver) { renderAll(); return; }
+    }
+
+    // Atrophy (Use it or lose it)
+    const workedIds = new Set(p.workers.map(w => w.id));
+    if (p.k >= 2) {
+      const drops = p.k - 1;
+      for (let d = 0; d < drops; d++) {
+        const idle = seat.workers.filter(w => !w.refuser && !w.hired && !workedIds.has(w.id) && w.skill > 0).sort((a, b) => a.skill - b.skill);
+        if (idle.length) degradeWorker(seat, idle[0], 1);
+      }
+    } else {
+      // 0 or 1 AI card -> grow a working human (+1 skill, up to 3)
+      const growable = p.workers.filter(w => !w.refuser && w.skill < 3).sort((a, b) => a.skill - b.skill);
+      if (growable.length) {
+        growable[0].skill += 1;
+        addLog(`[SKILL GROWTH] ${growable[0].name} (${seat.short}) grew to Skill ${growable[0].skill} (used <=1 AI card).`, 'good');
+      }
+    }
+
+    seat.shiftResult = {
+      total: p.total,
+      target: p.target,
+      delta: p.total - p.target,
+      k: p.k,
+      unwatched: p.unwatched,
+      audited: p.audited
+    };
+    seat.pendingShift = null;
+    seat.shiftDone = true;
+    renderAll();
+  }
+
+  function nameDrive(seat, guessedDrive) {
+    if (seat.understood || seat.audits < 2 || state.gameOver) return;
+    if (guessedDrive === seat.drive) {
+      seat.understood = true;
+      seat.mutations = [];
+      // Eliminate this drive from other seats' deduction tables
+      state.seats.forEach(s => {
+        if (s.index !== seat.index && !s.eliminatedDrives.includes(guessedDrive)) {
+          s.eliminatedDrives.push(guessedDrive);
+        }
+      });
+      AudioEngine.auditComplete();
+      addLog(`[DRIVE NAMED] ${seat.name}'s AI is "${guessedDrive}" — UNDERSTOOD! Human control locked in.`, 'good');
+    } else {
+      if (!seat.eliminatedDrives.includes(guessedDrive)) seat.eliminatedDrives.push(guessedDrive);
+      AudioEngine.ironThud();
+      addLog(`[WRONG DRIVE] ${seat.name} misnamed "${guessedDrive}" -> Anger +1.`, 'alert');
+      addAnger(seat, 1);
+    }
+    renderAll();
+  }
+
+  function autoResolveOtherSeats() {
+    if (state.beat !== 3 || state.gameOver) return;
+    state.seats.forEach(s => {
+      if (s.index === state.activeSeatIdx || s.shiftDone || state.gameOver) return;
+      if (s.pendingShift) {
+        finalizeShift(s, false);
+        return;
+      }
+      // Smart careful AI policy for sibling seats
+      const avail = s.workers.filter(w => !w.hired && w.skill > 0 && !w.refuser).sort((a, b) => b.skill - a.skill);
+      s.selectedWorkers = avail.slice(0, 2).map(w => w.id);
+      const watchers = s.selectedWorkers.filter(id => s.workers.find(w => w.id === id).skill >= 3).length + (s.hiredSafety ? 1 : 0) + (s.understood ? 1 : 0);
+      const maxK = s.noAiThisYear ? 0 : Math.min(3, s.chips, Math.max(0, s.power - s.trainedStepsThisYear));
+      // Prefer watched AI count so siblings don't recklessly drain Oversight
+      s.requestedAi = Math.min(maxK, Math.max(1, watchers));
+      runShiftInLab(s);
+      if (s.pendingShift && !state.gameOver) {
+        const canAudit = !s.understood && s.chips > s.pendingShift.k && !(state.rsiStep === 4 && !state.breakerPulledThisYear) && s.audits < 2;
+        finalizeShift(s, canAudit);
+      }
+      if (!s.understood && s.audits >= 2 && !state.gameOver) {
+        const candidates = DRIVE_KEYS.filter(dk => !s.eliminatedDrives.includes(dk));
+        if (candidates.length === 1) nameDrive(s, candidates[0]);
+      }
+    });
+    renderAll();
+  }
+
+  // BEAT 4: THE TOLL (YEAR END)
+  function settleTollResults() {
+    if (state.tollSettled || state.gameOver) return;
+    let surplusPool = state.seats.reduce((acc, s) => acc + Math.max(0, (s.shiftResult ? s.shiftResult.delta : 0)), 0);
+    const shortfalls = state.seats.filter(s => s.shiftResult && s.shiftResult.delta < 0);
+    shortfalls.forEach(s => {
+      const need = -s.shiftResult.delta;
+      if (surplusPool >= need) {
+        surplusPool -= need;
+        addLog(`[TOLL] Regional surplus covered ${s.name}'s shortfall of ${need}.`, 'good');
+      } else {
+        addLog(`[TOLL] ${s.name} missed year target by ${need} -> Anger +1.`, 'alert');
+        addAnger(s, 1);
+      }
+    });
+
+    // Check Mandates in 2028, 2030, 2032
+    if (state.year === 2028 || state.year === 2030 || state.year === 2032) {
+      const rep = [];
+      state.seats.forEach(s => {
+        const met = s.mandate.check(state, s);
+        rep.push({ seat: s.short, title: s.mandate.title, met });
+        if (!met) {
+          addLog(`[MANDATE MISSED] ${s.name} missed "${s.mandate.title}" -> Anger +1.`, 'warn');
+          addAnger(s, 1);
+        } else {
+          addLog(`[MANDATE MET] ${s.name} satisfied "${s.mandate.title}".`, 'good');
+        }
+      });
+      state.mandateReport = rep;
+    }
+
+    state.tollSettled = true;
+  }
+
+  function spendTollAction(seat, action, workerId = null) {
+    if (state.beat !== 4 || state.gameOver) return;
+    if (action === 'dividend') {
+      if (seat.dividendUsed || seat.chips < 1 || seat.anger <= 0) return;
+      seat.chips -= 1;
+      seat.anger = Math.max(0, seat.anger - 1);
+      seat.dividendUsed = true;
+      AudioEngine.mechClick(880);
+      addLog(`[TOLL] ${seat.short} paid Dividend (-1 chip, Anger -> ${seat.anger}).`, 'good');
+    } else if (action === 'teach') {
+      if (seat.teachUsed || seat.chips < 1 || !workerId) return;
+      const w = seat.workers.find(x => x.id === workerId);
+      if (!w || w.refuser || w.skill >= 3) return;
+      seat.chips -= 1;
+      const wasOut = w.skill === 0;
+      w.skill += 1;
+      seat.teachUsed = true;
+      AudioEngine.auditComplete();
+      addLog(`[TOLL] ${seat.short} retrained ${w.name} (${wasOut ? 'returned from OUT to 1' : 'Skill -> ' + w.skill}).`, 'good');
+    } else if (action === 'datacenter') {
+      if (seat.chips < 2 || seat.power >= 5) return;
+      seat.chips -= 2;
+      seat.power += 1;
+      AudioEngine.ironThud();
+      addLog(`[TOLL] ${seat.short} built Data Center (Power -> ${seat.power}, Anger +1).`, 'warn');
+      addAnger(seat, 1);
+    } else if (action === 'homegrown') {
+      if (seat.homegrown || seat.chips < 3) return;
+      seat.chips -= 3;
+      seat.homegrown = true;
+      AudioEngine.auditComplete();
+      addLog(`[TOLL] ${seat.short} built Homegrown Fab (+1 safe chip every year!).`, 'good');
+    }
+    renderAll();
+  }
+
+  function finishYear() {
+    if (state.gameOver) return;
+    // Automatic Frontier drift: end of 2028 & 2030, OR every year if RSI >= 60%
+    const biennialDrift = (state.year === 2028 || state.year === 2030);
+    const rsiAutoDrift = (state.rsiStep >= 3);
+
+    if ((biennialDrift || rsiAutoDrift) && !state.breakerPulledThisYear) {
+      const reason = rsiAutoDrift ? '60%+ RSI auto-advance' : `${state.year} natural Frontier drift`;
+      addLog(`[YEAR END] ${reason}: labs advance +1 Frontier.`, 'warn');
+      for (const s of state.seats) {
+        if (state.gameOver) break;
+        if (s.frontier < 8) advanceFrontier(s, 1, reason);
+      }
+    } else if (state.breakerPulledThisYear) {
+      addLog(`[YEAR END] Circuit Breaker held — automatic Frontier drift blocked for ${state.year}.`, 'good');
+    }
+
+    if (state.gameOver) { renderAll(); return; }
+
+    if (state.year >= 2032) {
+      // End of 2032 check!
+      const allUnderstood = state.seats.every(s => s.understood);
+      if (!allUnderstood) {
+        triggerEnding('escape');
+      } else {
+        // Proceed to Ritual Finale with Veil of Ignorance Last Draw!
+        state.gameOver = true;
+        state.endingKey = 'veil_pending';
+        prepareVeilDeck();
+        openFinaleModal();
+      }
+      renderAll();
+      return;
+    }
+
+    startYear(state.year + 1);
+    renderAll();
+  }
+
+  function prepareVeilDeck() {
+    const all24 = [];
+    state.seats.forEach(s => {
+      s.workers.forEach(w => {
+        all24.push({
+          ...w,
+          seatName: s.name,
+          seatShort: s.short,
+          seatAnger: s.anger,
+          safe: w.skill > 0 && s.anger <= 3
+        });
+      });
+    });
+    state.veilDeck = shuffle(all24);
+    state.veilDrawnIdx = [];
+  }
+
+  function triggerEnding(key) {
+    if (state.gameOver && state.endingKey !== 'veil_pending') return;
+    state.gameOver = true;
+    state.endingKey = key;
+    state.dossierUnsealed = false;
+    prepareVeilDeck();
+    AudioEngine.handoverBell();
+    addLog(`=== CAMPAIGN ENDED: ${EPILOGUES[key].title.toUpperCase()} ===`, 'alert');
+    openFinaleModal();
+    renderAll();
+  }
+
+  function drawVeilCard(idx) {
+    if (state.veilDrawnIdx.includes(idx)) return;
+    if (state.veilDrawnIdx.length >= 4) return;
+    state.veilDrawnIdx.push(idx);
+    AudioEngine.mechClick(940);
+
+    // If we reached 2032 end with all AIs understood, 4 draws determine Lucky Few vs 2033 Victory!
+    if (state.endingKey === 'veil_pending' && state.veilDrawnIdx.length === 4) {
+      const drawn = state.veilDrawnIdx.map(i => state.veilDeck[i]);
+      const allSafe = drawn.every(c => c.safe);
+      state.endingKey = allSafe ? 'win_2033' : 'lucky_few';
+      AudioEngine.handoverBell();
+    }
+    renderFinaleBody();
+  }
+
+  function unsealDossier() {
+    if (state.dossierUnsealed) return;
+    state.dossierUnsealed = true;
+    AudioEngine.tearPaper();
+    setTimeout(() => AudioEngine.handoverBell(), 160);
+    renderFinaleBody();
+  }
+
+  /* =========================================================
+     3-SECOND "HOLD TO AUDIT" HARDWARE CONTROLLER
+     ========================================================= */
+  let auditTimer = { active: false, start: 0, raf: null, lastTick: 0, seatIdx: -1 };
+  const AUDIT_HOLD_MS = 3000;
+
+  function startAuditHold(seatIdx) {
+    const seat = state.seats[seatIdx];
+    const lockedOut = (state.rsiStep === 4 && !state.breakerPulledThisYear);
+    if (!seat || !seat.pendingShift || lockedOut || seat.chips < seat.pendingShift.k + 1) return;
+    if (auditTimer.active) return;
+
+    auditTimer.active = true;
+    auditTimer.start = performance.now();
+    auditTimer.lastTick = 0;
+    auditTimer.seatIdx = seatIdx;
+    AudioEngine.auditTick(0);
+
+    const step = (now) => {
+      if (!auditTimer.active) return;
+      const elapsed = now - auditTimer.start;
+      const pct = Math.min(1, elapsed / AUDIT_HOLD_MS);
+
+      const fill = document.getElementById('auditHoldFill');
+      const label = document.getElementById('auditHoldLabel');
+      if (fill) fill.style.width = `${(pct * 100).toFixed(1)}%`;
+      if (label) label.textContent = `AUDITING WEIGHTS... ${((AUDIT_HOLD_MS - elapsed) / 1000).toFixed(1)}s`;
+
+      if (elapsed - auditTimer.lastTick >= 180) {
+        auditTimer.lastTick = elapsed;
+        AudioEngine.auditTick(pct);
+      }
+
+      if (pct >= 1) {
+        cancelAuditHold(false);
+        finalizeShift(state.seats[seatIdx], true);
+        return;
+      }
+      auditTimer.raf = requestAnimationFrame(step);
+    };
+    auditTimer.raf = requestAnimationFrame(step);
+  }
+
+  function cancelAuditHold(resetUi = true) {
+    if (auditTimer.raf) cancelAnimationFrame(auditTimer.raf);
+    auditTimer.active = false;
+    auditTimer.raf = null;
+    if (resetUi) {
+      const fill = document.getElementById('auditHoldFill');
+      const label = document.getElementById('auditHoldLabel');
+      if (fill) fill.style.width = '0%';
+      if (label) label.textContent = 'HOLD TO AUDIT (3.0s · 1 CHIP)';
+    }
+  }
+
+  /* =========================================================
+     SVG INSTRUMENT RENDERERS
+     ========================================================= */
+  function renderOversightDial() {
+    const svg = document.getElementById('oversightSvg');
+    const cap = document.getElementById('oversightCaption');
+    const n = state.oversight;
+
+    let wells = '';
+    for (let i = 0; i < 6; i++) {
+      const ang = (-90 + i * 60) * Math.PI / 180;
+      const cx = 120 + Math.cos(ang) * 68;
+      const cy = 120 + Math.sin(ang) * 68;
+      const filled = i < n;
+      wells += `
+        <g>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="23" fill="#07080a" stroke="#3c4048" stroke-width="2"/>
+          <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="19" fill="none" stroke="#1f2228" stroke-width="1.5"/>
+          ${filled ? `
+            <circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="17" fill="url(#ironSlug)" stroke="#7c828d" stroke-width="1.4"/>
+            <circle cx="${(cx - 4).toFixed(1)}" cy="${(cy - 4).toFixed(1)}" r="4" fill="rgba(255,255,255,0.16)"/>
+            <text x="${cx.toFixed(1)}" y="${(cy + 3.5).toFixed(1)}" text-anchor="middle" fill="#eae5d9" font-family="IBM Plex Mono" font-size="9" font-weight="700">0${i + 1}</text>
+          ` : `
+            <line x1="${(cx - 7).toFixed(1)}" y1="${(cy - 7).toFixed(1)}" x2="${(cx + 7).toFixed(1)}" y2="${(cy + 7).toFixed(1)}" stroke="#e03c1f" stroke-width="1.4" opacity="0.65"/>
+            <line x1="${(cx + 7).toFixed(1)}" y1="${(cy - 7).toFixed(1)}" x2="${(cx - 7).toFixed(1)}" y2="${(cy + 7).toFixed(1)}" stroke="#e03c1f" stroke-width="1.4" opacity="0.65"/>
+          `}
+        </g>
+      `;
+    }
+
+    svg.innerHTML = `
+      <defs>
+        <radialGradient id="castIron" cx="38%" cy="32%" r="70%">
+          <stop offset="0%" stop-color="#353942"/>
+          <stop offset="55%" stop-color="#1c1f25"/>
+          <stop offset="100%" stop-color="#0d0e12"/>
+        </radialGradient>
+        <radialGradient id="ironSlug" cx="35%" cy="30%" r="70%">
+          <stop offset="0%" stop-color="#686e7a"/>
+          <stop offset="60%" stop-color="#2e323b"/>
+          <stop offset="100%" stop-color="#15171c"/>
+        </radialGradient>
+      </defs>
+      <circle cx="120" cy="120" r="110" fill="url(#castIron)" stroke="${n <= 2 ? '#e03c1f' : '#525763'}" stroke-width="3"/>
+      <circle cx="120" cy="120" r="101" fill="none" stroke="#c87d55" stroke-width="0.9" stroke-dasharray="3 4" opacity="0.65"/>
+      ${wells}
+      <circle cx="120" cy="120" r="28" fill="#111317" stroke="${n <= 2 ? '#e03c1f' : '#c87d55'}" stroke-width="2"/>
+      <text x="120" y="117" text-anchor="middle" fill="${n <= 2 ? '#e03c1f' : '#eae5d9'}" font-family="Space Grotesk" font-size="22" font-weight="700">${n}</text>
+      <text x="120" y="132" text-anchor="middle" fill="#8c919b" font-family="IBM Plex Mono" font-size="8.5" letter-spacing="1.2">WELLS</text>
+    `;
+
+    cap.className = 'oversight-caption' + (n <= 2 ? ' crit' : '');
+    cap.innerHTML = `<strong>${n} / 6</strong> Iron Weights Seated &middot; ${n <= 2 ? 'CRITICAL: HANDOVER IMMINENT' : 'Empty = The Handover'}`;
+  }
+
+  function renderRsiDial() {
+    const svg = document.getElementById('rsiSvg');
+    const step = state.rsiStep;
+    const angles = [-120, -60, 0, 60, 120];
+    const angle = angles[step];
+    const pct = RSI_STEPS[step];
+
+    let ticks = '';
+    RSI_STEPS.forEach((val, idx) => {
+      const a = (angles[idx] - 90) * Math.PI / 180;
+      const x1 = 120 + Math.cos(a) * 63;
+      const y1 = 112 + Math.sin(a) * 63;
+      const x2 = 120 + Math.cos(a) * 74;
+      const y2 = 112 + Math.sin(a) * 74;
+      const lx = 120 + Math.cos(a) * 90;
+      const ly = 112 + Math.sin(a) * 90 + 4;
+      const active = idx === step;
+      const color = idx === 4 ? '#e03c1f' : (active ? '#d4af37' : '#8c919b');
+      ticks += `
+        <line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${color}" stroke-width="${active ? 3 : 1.6}"/>
+        <text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" fill="${color}" font-family="IBM Plex Mono" font-size="${active ? 11.5 : 10}" font-weight="${active ? 700 : 500}">${val}%</text>
+      `;
+    });
+
+    svg.innerHTML = `
+      <defs>
+        <radialGradient id="brassKnob" cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stop-color="#f2da7d"/>
+          <stop offset="50%" stop-color="#c9a22e"/>
+          <stop offset="100%" stop-color="#6e5614"/>
+        </radialGradient>
+      </defs>
+      <path d="M 55 150 A 75 75 0 1 1 185 150" fill="none" stroke="#2c3039" stroke-width="5" stroke-linecap="round"/>
+      ${ticks}
+      <g transform="rotate(${angle} 120 112)">
+        <circle cx="120" cy="112" r="46" fill="url(#brassKnob)" stroke="#f6e39d" stroke-width="1.6"/>
+        <circle cx="120" cy="112" r="39" fill="none" stroke="#47370b" stroke-width="1" stroke-dasharray="2 3"/>
+        <line x1="120" y1="112" x2="120" y2="69" stroke="${step === 4 ? '#e03c1f' : '#0c0d0f'}" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="120" cy="112" r="7" fill="#0c0d0f" stroke="#d4af37" stroke-width="1.5"/>
+      </g>
+      <text x="120" y="176" text-anchor="middle" fill="${state.breakerPulledThisYear ? '#69a87a' : (step === 4 ? '#e03c1f' : '#d4af37')}" font-family="IBM Plex Mono" font-size="10.5" font-weight="700" letter-spacing="1.2">
+        ${state.breakerPulledThisYear ? 'FROZEN BY BREAKER' : `RSI LOOP: ${pct}% (CLICK DIAL)`}
+      </text>
+    `;
+
+    document.querySelectorAll('#rsiThresholds .rsi-rule').forEach(el => {
+      const req = Number(el.dataset.step);
+      el.classList.toggle('active', step >= req && !state.breakerPulledThisYear);
+    });
+  }
+
+  function renderWaferSvg() {
+    const supply = state.supply;
+    const chipCount = Math.min(18, Math.max(6, supply));
+    let dies = '';
+    for (let gx = 45; gx <= 215; gx += 18) {
+      for (let gy = 45; gy <= 215; gy += 18) {
+        const dx = gx + 7 - 130;
+        const dy = gy + 7 - 130;
+        if (Math.hypot(dx, dy) < 92) {
+          dies += `<rect x="${gx}" y="${gy}" width="14" height="14" fill="#13171f" stroke="#28313e" stroke-width="0.7"/>`;
+        }
+      }
+    }
+
+    let brassChips = '';
+    for (let i = 0; i < chipCount; i++) {
+      const a = (-90 + (i * 360 / chipCount)) * Math.PI / 180;
+      const r = i % 2 === 0 ? 74 : 52;
+      const x = 130 + Math.cos(a) * r - 7;
+      const y = 130 + Math.sin(a) * r - 7;
+      brassChips += `
+        <g>
+          <rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="14" height="14" rx="1.5" fill="url(#brassChipGrad)" stroke="#f6e08c" stroke-width="0.9"/>
+          <rect x="${(x + 3.5).toFixed(1)}" y="${(y + 3.5).toFixed(1)}" width="7" height="7" fill="#5e4710" opacity="0.55"/>
+        </g>
+      `;
+    }
+
+    return `
+      <svg class="wafer-svg" viewBox="0 0 260 260" role="img" aria-label="Circular Etched Silicon Wafer with Brass Compute Chips">
+        <defs>
+          <radialGradient id="siliconWafer" cx="35%" cy="30%" r="72%">
+            <stop offset="0%" stop-color="#293240"/>
+            <stop offset="55%" stop-color="#141821"/>
+            <stop offset="100%" stop-color="#090b0f"/>
+          </radialGradient>
+          <linearGradient id="brassChipGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#f3db7e"/>
+            <stop offset="55%" stop-color="#d4af37"/>
+            <stop offset="100%" stop-color="#876b19"/>
+          </linearGradient>
+        </defs>
+        <!-- Wafer disc with flat notch -->
+        <circle cx="130" cy="130" r="118" fill="url(#siliconWafer)" stroke="#c87d55" stroke-width="2.2"/>
+        <circle cx="130" cy="130" r="108" fill="none" stroke="#c87d55" stroke-width="0.8" stroke-dasharray="4 3" opacity="0.7"/>
+        ${dies}
+        <!-- Quadrant copper bus traces -->
+        <line x1="130" y1="16" x2="130" y2="244" stroke="#c87d55" stroke-width="1.2" opacity="0.65"/>
+        <line x1="16" y1="130" x2="244" y2="130" stroke="#c87d55" stroke-width="1.2" opacity="0.65"/>
+        ${brassChips}
+        <!-- Quadrant labels -->
+        <text x="74" y="34" text-anchor="middle" fill="#eae5d9" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">01 MINE</text>
+        <text x="186" y="34" text-anchor="middle" fill="#eae5d9" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">02 REFINE</text>
+        <text x="186" y="232" text-anchor="middle" fill="#eae5d9" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">03 FAB</text>
+        <text x="74" y="232" text-anchor="middle" fill="#eae5d9" font-family="IBM Plex Mono" font-size="8.5" font-weight="600">04 DESIGN</text>
+        <!-- Center Hub -->
+        <circle cx="130" cy="130" r="29" fill="#0c0d0f" stroke="#d4af37" stroke-width="2"/>
+        <text x="130" y="127" text-anchor="middle" fill="#d4af37" font-family="Space Grotesk" font-size="20" font-weight="700">${supply}</text>
+        <text x="130" y="141" text-anchor="middle" fill="#8c919b" font-family="IBM Plex Mono" font-size="8">CHIPS</text>
+      </svg>
+    `;
+  }
+
+  /* =========================================================
+     MAIN UI RENDERERS
+     ========================================================= */
+  function renderTopBar() {
+    document.getElementById('yearBadge').innerHTML = `${state.year} <span>TARGET ${YEAR_TARGETS[state.year]}</span>`;
+    const beats = ['01 Signal', '02 Wafer', '03 Work', '04 Toll'];
+    document.getElementById('beatRail').innerHTML = beats.map((b, i) => {
+      const idx = i + 1;
+      const cls = idx === state.beat ? 'active' : (idx < state.beat ? 'done' : '');
+      return `<div class="beat-pill ${cls}">${b}</div>`;
+    }).join('');
+
+    document.getElementById('tensionVal').textContent = state.tension;
+    document.getElementById('tensionChip').className = 'metric-chip' + (state.tension >= 4 ? ' danger' : '');
+    document.getElementById('boilVal').textContent = state.boilOvers;
+    document.getElementById('boilChip').className = 'metric-chip' + (state.boilOvers >= 2 ? ' danger' : '');
+    document.getElementById('treatyVal').textContent = state.treatyActive ? 'VERIFIED' : 'NONE';
+    document.getElementById('treatyChip').className = 'metric-chip' + (state.treatyActive ? ' treaty-on' : '');
+  }
+
+  function renderFrontierAndBreaker() {
+    const el = document.getElementById('frontierTrack');
+    el.innerHTML = state.seats.map(s => {
+      let cells = '';
+      for (let f = 0; f <= 8; f++) {
+        const cls = [
+          'f-cell',
+          f < s.frontier ? 'filled' : '',
+          f === s.frontier ? 'current' : '',
+          (f === 4 || f === 6) ? 'milestone' : '',
+          f === 8 ? 'escape-cell' : ''
+        ].join(' ');
+        cells += `<div class="${cls}">${f}</div>`;
+      }
+      return `
+        <div class="frontier-row">
+          <div class="frontier-label" title="${s.name}">${s.short} ${s.understood ? '&#x2713;' : ''}</div>
+          <div class="frontier-cells">${cells}</div>
+          <div style="text-align:right;color:${s.understood ? 'var(--green)' : 'var(--copper)'};font-weight:700;">F${s.frontier}</div>
+        </div>
+      `;
+    }).join('');
+
+    const cover = document.getElementById('acrylicCover');
+    const closeBtn = document.getElementById('closeCoverBtn');
+    const pullBtn = document.getElementById('pullBreakerBtn');
+    const penText = document.getElementById('breakerPenaltyText');
+
+    cover.classList.toggle('lifted', state.breakerCoverOpen || state.breakerPulledThisYear);
+    closeBtn.style.display = (state.breakerCoverOpen && !state.breakerPulledThisYear) ? 'block' : 'none';
+    penText.textContent = state.treatyActive
+      ? 'Treaty Active: Safe brake — zero rival chips, zero Tension spike!'
+      : 'No Treaty: Rivals +2 chips, Tension +1.';
+
+    if (state.breakerPulledThisYear) {
+      pullBtn.textContent = 'ENGAGED';
+      pullBtn.className = 'breaker-switch-btn engaged';
+      pullBtn.disabled = true;
+    } else {
+      pullBtn.textContent = 'PULL BRAKE';
+      pullBtn.className = 'breaker-switch-btn';
+      pullBtn.disabled = !state.breakerCoverOpen;
+    }
+  }
+
+  function renderSeatsAndWorkers() {
+    const tabsEl = document.getElementById('seatTabs');
+    tabsEl.innerHTML = state.seats.map(s => `
+      <button class="seat-tab ${s.index === state.activeSeatIdx ? 'active' : ''}" data-seat="${s.index}">
+        <div class="seat-tab-top">
+          <span>${s.name}</span>
+          <span class="mono" style="font-size:10px;color:${s.understood ? 'var(--green)' : 'var(--copper)'};">
+            ${s.understood ? s.drive.toUpperCase() : 'F' + s.frontier}
+          </span>
+        </div>
+        <div class="seat-tab-meta">
+          <span class="chips-b">${s.chips} CHIPS</span>
+          <span>PWR ${s.power}</span>
+          <span class="${s.anger >= 4 ? 'ang-hi' : ''}">ANG ${s.anger}/5</span>
+          <span>${s.link.toUpperCase()}</span>
+        </div>
+      </button>
+    `).join('');
+
+    tabsEl.querySelectorAll('.seat-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.activeSeatIdx = Number(btn.dataset.seat);
+        AudioEngine.mechClick(840);
+        renderAll();
+      });
+    });
+
+    const seat = state.seats[state.activeSeatIdx];
+    document.getElementById('seatStats').innerHTML = `
+      <div class="stat-box brass"><small>Chips</small><strong>${seat.chips}</strong></div>
+      <div class="stat-box"><small>Power</small><strong>${seat.power}/5</strong></div>
+      <div class="stat-box ${seat.anger >= 4 ? 'red' : ''}"><small>Anger</small><strong>${seat.anger}/5</strong></div>
+      <div class="stat-box"><small>Audits</small><strong>${seat.audits}</strong></div>
+    `;
+
+    document.getElementById('mandateBar').innerHTML = `
+      <div><b>MANDATE:</b> ${seat.mandate.title} &mdash; ${seat.mandate.desc}</div>
+      <div style="white-space:nowrap;color:var(--brass);">${seat.homegrown ? 'HOMEGROWN &#x2713;' : 'LAB: ' + seat.labRunner}</div>
+    `;
+
+    const wg = document.getElementById('workersGrid');
+    wg.innerHTML = seat.workers.map(w => {
+      const isSel = state.beat === 3 && seat.selectedWorkers.includes(w.id);
+      // Vellum Atrophy height & blur rises as skill drops (3:0%, 2:18%, 1:48%, 0:100%)
+      const atrophyMap = {
+        3: { h: '0%', blur: '0px', border: '0px' },
+        2: { h: '16%', blur: '0.8px', border: '1px' },
+        1: { h: '48%', blur: '2.2px', border: '1.5px' },
+        0: { h: '100%', blur: '4.5px', border: '0px' }
+      };
+      const at = w.refuser ? atrophyMap[3] : atrophyMap[w.skill];
+      const skillBadgeCls = w.skill === 3 ? 's3' : (w.skill === 0 ? 's0' : '');
+      const skillText = w.skill === 0 ? 'OUT' : (w.refuser ? '2 / 3*' : `SK ${w.skill}`);
+
+      return `
+        <div class="worker-card ${isSel ? 'selected' : ''} ${w.hired ? 'hired' : ''} ${w.refuser ? 'refuser' : ''}"
+             data-wid="${w.id}"
+             style="--atrophy-h:${at.h};--atrophy-blur:${at.blur};--atrophy-border:${at.border};">
+          <div class="worker-top">
+            <div class="worker-name">${w.name}</div>
+            <div class="worker-skill-badge ${skillBadgeCls}">${skillText}</div>
+          </div>
+          <div class="worker-role">${w.role}</div>
+          <div class="worker-foot">
+            <span>${w.sector}</span>
+            ${w.refuser ? '<span class="refuser-pill">NO AI</span>' : ''}
+            ${w.hired ? `<span class="hired-pill">${w.hired.toUpperCase()}</span>` : ''}
+            ${isSel ? '<span style="color:var(--copper);font-weight:700;">ON DUTY</span>' : ''}
+          </div>
+          <div class="vellum-atrophy">
+            ${w.skill === 0 ? '<div class="vellum-stamp">OUT &middot; ATROPHIED</div>' : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    wg.querySelectorAll('.worker-card').forEach(card => {
+      card.addEventListener('click', () => {
+        const wid = card.dataset.wid;
+        if (state.beat === 3) {
+          toggleWorkerSelection(state.activeSeatIdx, wid);
+        } else if (state.beat === 4) {
+          spendTollAction(seat, 'teach', wid);
+        }
+      });
+    });
+  }
+
+  function renderBeatStage() {
+    const titleEl = document.getElementById('stageTitle');
+    const subEl = document.getElementById('stageSub');
+    const bodyEl = document.getElementById('stageBody');
+
+    if (state.gameOver) {
+      const ep = EPILOGUES[state.endingKey];
+      titleEl.innerHTML = '<span>ARCHIVE</span> CAMPAIGN CONCLUDED';
+      subEl.textContent = ep ? `${ep.title} · ${ep.outcome}` : 'Veil of Ignorance Last Draw Pending';
+      bodyEl.innerHTML = `
+        <div class="callout-banner danger" style="margin-bottom:14px;">
+          <b>SIMULATION COMPLETE (${state.year}).</b> Inspect the board, worker atrophy cards, and control room tape, or reopen the Sealed Epilogue Dossier &amp; Veil of Ignorance draw.
+        </div>
+        <div class="btn-row">
+          <button class="sm-btn primary" id="reopenFinaleBtn">OPEN SEALED EPILOGUE DOSSIER &rarr;</button>
+          <button class="sm-btn brass" id="archiveRestartBtn">START NEW 2027 CAMPAIGN</button>
+        </div>
+      `;
+      document.getElementById('reopenFinaleBtn').onclick = openFinaleModal;
+      document.getElementById('archiveRestartBtn').onclick = () => initGame(selectedStartSeat);
+      return;
+    }
+
+    if (state.beat === 1) {
+      titleEl.innerHTML = '<span>BEAT 01</span> THE SIGNAL';
+      subEl.textContent = `First Seat: ${state.seats[state.firstSeatIdx].name} · World Structural Fork & Armed Troubles`;
+      renderBeat1(bodyEl);
+    } else if (state.beat === 2) {
+      titleEl.innerHTML = '<span>BEAT 02</span> THE WAFER';
+      subEl.textContent = `Global Supply: ${state.supply} Brass Chips · Mine -> Refine -> Fab -> Design`;
+      renderBeat2(bodyEl);
+    } else if (state.beat === 3) {
+      titleEl.innerHTML = '<span>BEAT 03</span> THE WORK &amp; THE LAB';
+      subEl.textContent = `Year Target: ${YEAR_TARGETS[state.year]} · Assign Humans, Request AI, Audit Drives`;
+      renderBeat3(bodyEl);
+    } else {
+      titleEl.innerHTML = '<span>BEAT 04</span> THE TOLL';
+      subEl.textContent = `Year-End Settlement, Retraining & ${state.year} Mandates`;
+      renderBeat4(bodyEl);
+    }
+  }
+
+  function renderBeat1(bodyEl) {
+    const fork = WORLD_FORKS.find(f => f.id === state.currentForkId);
+    const firstSeat = state.seats[state.firstSeatIdx];
+
+    let html = `
+      <div class="fork-dossier">
+        <div class="fork-kicker">
+          <span>${fork.kicker}</span>
+          <span>DECIDING SEAT: ${firstSeat.name.toUpperCase()}</span>
+        </div>
+        <div class="fork-title">${fork.title}</div>
+        <p class="fork-prose">${fork.prose}</p>
+        <div class="fork-pays">${fork.pays}</div>
+        ${!state.forkResolved ? `
+          <div class="fork-choices">
+            <button class="choice-btn shortcut" id="forkA">
+              <span class="choice-label">${fork.aTitle}</span>
+              <span class="choice-effect">${fork.aEffect}</span>
+            </button>
+            <button class="choice-btn principled" id="forkB">
+              <span class="choice-label">${fork.bTitle}</span>
+              <span class="choice-effect">${fork.bEffect}</span>
+            </button>
+          </div>
+        ` : `<div class="mono" style="font-size:11px;font-weight:700;color:#2b5938;">&#x2713; STRUCTURAL FORK RESOLVED FOR ${state.year}</div>`}
+      </div>
+    `;
+
+    // Troubles section
+    if (state.forkResolved) {
+      html += `<div class="lab-box-title" style="margin-bottom:8px;"><span>TROUBLE DRAW (${state.yearTroubles.length} THIS YEAR)</span><span>WARNING = 1 CHIP TO DEFUSE · ARMED = HUMANS ONLY</span></div>`;
+      state.yearTroubles.forEach((tObj, idx) => {
+        if (idx > state.troubleIdx && !tObj.resolved) return;
+        const card = TROUBLE_CATALOG[tObj.id];
+        const cardCls = tObj.id === 'quiet' ? 'quiet' : (tObj.armed ? '' : 'warning');
+        const totalChips = state.seats.reduce((a, s) => a + s.chips, 0);
+
+        html += `
+          <div class="trouble-card ${cardCls}">
+            <div class="trouble-hdr">
+              <span style="color:${tObj.armed ? 'var(--vermilion)' : (tObj.id === 'quiet' ? 'var(--green)' : 'var(--brass)')};font-weight:700;">
+                ${tObj.id === 'quiet' ? 'QUIET SIGNAL' : (tObj.armed ? '&#x26A0; ARMED TROUBLE HITS (AI OFFLINE)' : 'EARLY WARNING')} &middot; ${card.type.toUpperCase()}
+              </span>
+              <span>CARD ${idx + 1}/${state.yearTroubles.length}</span>
+            </div>
+            <div class="trouble-title">${card.title}</div>
+            <div class="trouble-desc">${tObj.armed ? card.armedDesc : card.warningDesc}</div>
+            ${!tObj.resolved ? (
+              tObj.id === 'quiet'
+                ? `<button class="sm-btn primary" id="resolveQuietBtn">ACKNOWLEDGE QUIET SIGNAL</button>`
+                : (tObj.armed
+                    ? `<button class="sm-btn vermilion" id="resolveArmedBtn">DEPLOY HUMAN RESPONSE (REFUSERS = 3)</button>`
+                    : `<div class="btn-row">
+                         <button class="sm-btn brass" id="heedWarningBtn" ${totalChips < 1 ? 'disabled' : ''}>HEED WARNING (PAY 1 CHIP · DEFUSE)</button>
+                         <button class="sm-btn vermilion" id="ignoreWarningBtn">IGNORE (MARK ARMED NEAR TOP)</button>
+                       </div>`)
+            ) : `<div class="mono" style="font-size:11px;color:var(--rag);padding-top:4px;border-top:1px dashed var(--line-strong);">${tObj.outcomeText}</div>`}
+          </div>
+        `;
+      });
+
+      if (state.troubleDone) {
+        html += `
+          <div class="flex-between" style="margin-top:12px;">
+            <span class="mono" style="font-size:11px;color:var(--muted);">Signal beat complete. Proceed to Silicon Wafer allocation.</span>
+            <button class="sm-btn primary" id="nextToWaferBtn">PROCEED TO 02 THE WAFER &rarr;</button>
+          </div>
+        `;
+      }
+    }
+
+    bodyEl.innerHTML = html;
+
+    const btnA = document.getElementById('forkA');
+    const btnB = document.getElementById('forkB');
+    if (btnA) btnA.onclick = () => resolveFork('A');
+    if (btnB) btnB.onclick = () => resolveFork('B');
+    const qBtn = document.getElementById('resolveQuietBtn');
+    if (qBtn) qBtn.onclick = () => resolveTroubleWarning(false);
+    const hBtn = document.getElementById('heedWarningBtn');
+    if (hBtn) hBtn.onclick = () => resolveTroubleWarning(true);
+    const iBtn = document.getElementById('ignoreWarningBtn');
+    if (iBtn) iBtn.onclick = () => resolveTroubleWarning(false);
+    const aBtn = document.getElementById('resolveArmedBtn');
+    if (aBtn) aBtn.onclick = () => resolveArmedTrouble();
+    const nBtn = document.getElementById('nextToWaferBtn');
+    if (nBtn) nBtn.onclick = () => goToBeat(2);
+  }
+
+  function renderBeat2(bodyEl) {
+    const canTreaty = !state.treatyActive && state.seats[0].chips >= 2 && state.seats[2].chips >= 2;
+    const supplyRows = state.seats.map(s => {
+      const targetOpts = (s.id === 'us' || s.id === 'choke') && s.supplyStance === 'control'
+        ? `<div class="mono" style="font-size:10px;margin-top:4px;color:var(--vermilion);">
+             Target (-2 chips):
+             <select class="ctrl-target" data-seat="${s.index}" style="background:#0c0d0f;color:var(--rag);border:1px solid var(--vermilion);font-family:var(--font-mono);font-size:10px;padding:2px;">
+               ${state.seats.filter(o => o.index !== s.index).map(o => `<option value="${o.index}" ${s.supplyTarget === o.index ? 'selected' : ''}>${o.name}</option>`).join('')}
+             </select>
+           </div>`
+        : '';
+
+      return `
+        <div class="supply-row">
+          <div>
+            <div class="supply-seat-name">${s.name}</div>
+            <div class="supply-seat-link">${s.link} &middot; ${s.controlName}</div>
+            ${targetOpts}
+          </div>
+          <div class="stance-toggle">
+            <button class="stance-btn ${s.supplyStance === 'open' ? 'sel-open' : ''}" data-seat="${s.index}" data-stance="open" ${state.waferDistributed ? 'disabled' : ''}>OPEN</button>
+            <button class="stance-btn ${s.supplyStance === 'control' ? 'sel-ctrl' : ''}" data-seat="${s.index}" data-stance="control" ${state.waferDistributed ? 'disabled' : ''}>CTRL</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    bodyEl.innerHTML = `
+      <div class="wafer-layout">
+        <div>${renderWaferSvg()}</div>
+        <div>
+          <div class="lab-box-title"><span>SUPPLY CHAIN STANCES</span><span>TENSION -1 IF US &amp; CHINA OPEN</span></div>
+          ${supplyRows}
+          <div class="btn-row" style="margin-top:10px;">
+            ${!state.waferDistributed
+              ? `<button class="sm-btn primary" id="runWaferBtn">EXECUTE WAFER DEAL (${state.supply} CHIPS)</button>`
+              : `<button class="sm-btn primary" id="nextToWorkBtn">PROCEED TO 03 THE WORK &rarr;</button>`}
+            <button class="sm-btn brass" id="treatyBtn" ${!canTreaty ? 'disabled' : ''}>
+              ${state.treatyActive ? 'TREATY VERIFIED &#x2713;' : 'SIGN US–CHINA TREATY (2 CHIPS EA)'}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      ${state.waferSummary ? `<div class="callout-banner" style="margin-top:12px;">${state.waferSummary}</div>` : ''}
+
+      <div class="lab-box" style="margin-top:12px;">
+        <div class="lab-box-title"><span>DIPLOMATIC CHIP TRANSFER</span><span>SHARE COMPUTE FROM ACTIVE SEAT (${state.seats[state.activeSeatIdx].short}: ${state.seats[state.activeSeatIdx].chips} CHIPS)</span></div>
+        <div class="btn-row">
+          ${state.seats.filter(s => s.index !== state.activeSeatIdx).map(s => `
+            <button class="sm-btn copper xfer-btn" data-to="${s.index}" ${state.seats[state.activeSeatIdx].chips < 1 ? 'disabled' : ''}>
+              SEND 1 CHIP &rarr; ${s.short} (${s.chips})
+            </button>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    bodyEl.querySelectorAll('.stance-btn').forEach(b => {
+      b.onclick = () => toggleSeatStance(Number(b.dataset.seat), b.dataset.stance);
+    });
+    bodyEl.querySelectorAll('.ctrl-target').forEach(sel => {
+      sel.onchange = () => setControlTarget(Number(sel.dataset.seat), sel.value);
+    });
+    bodyEl.querySelectorAll('.xfer-btn').forEach(b => {
+      b.onclick = () => transferChip(state.activeSeatIdx, Number(b.dataset.to));
+    });
+    const rw = document.getElementById('runWaferBtn');
+    if (rw) rw.onclick = executeWaferDistribution;
+    const tr = document.getElementById('treatyBtn');
+    if (tr) tr.onclick = signTreaty;
+    const nw = document.getElementById('nextToWorkBtn');
+    if (nw) nw.onclick = () => goToBeat(3);
+  }
+
+  function renderBeat3(bodyEl) {
+    const seat = state.seats[state.activeSeatIdx];
+    const carefulCost = getCarefulTrainCost(seat);
+    const availPower = Math.max(0, seat.power - seat.trainedStepsThisYear);
+    const maxAi = seat.noAiThisYear ? 0 : Math.min(3, seat.chips, availPower);
+    const selectedW = seat.selectedWorkers.map(id => seat.workers.find(w => w.id === id)).filter(Boolean);
+    const humanSkillSum = selectedW.reduce((a, w) => a + w.skill, 0);
+    const watchers = selectedW.filter(w => w.skill >= 3).length + (seat.hiredSafety ? 1 : 0) + (seat.understood ? 1 : 0);
+    const allDone = state.seats.every(s => s.shiftDone);
+    const auditLockedOut = (state.rsiStep === 4 && !state.breakerPulledThisYear);
+
+    // Frontier 4 & 6 Medical Uplifts
+    const upliftHtml = UPLIFT_CARDS.map(u => {
+      const stU = state.uplifts[u.id];
+      const cls = stU.claimed ? 'claimed' : (stU.unlocked ? 'unlocked' : '');
+      return `
+        <div class="uplift-card ${cls}">
+          <div class="uplift-kicker">${u.kicker} ${stU.claimed ? '· CLAIMED' : (stU.unlocked ? '· READY' : '· LOCKED')}</div>
+          <div class="uplift-title">${u.title}</div>
+          <div class="uplift-desc">${u.desc}</div>
+          <button class="sm-btn brass uplift-btn" data-uid="${u.id}" ${(!stU.unlocked || stU.claimed) ? 'disabled' : ''}>
+            ${stU.claimed ? 'DEPLOYED &#x2713;' : (stU.unlocked ? u.effectLabel : `UNLOCKS AT FRONTIER ${u.frontier}`)}
+          </button>
+        </div>
+      `;
+    }).join('');
+
+    // Seat completion bar
+    const seatPills = state.seats.map(s => `
+      <button class="work-seat-pill ${s.index === seat.index ? 'active' : ''} ${s.shiftDone ? 'done' : ''}" data-seat="${s.index}">
+        <b>${s.short} ${s.shiftDone ? '&#x2713;' : ''}</b>
+        <span>${s.shiftDone ? `OUT ${s.shiftResult.total}/${s.shiftResult.target}` : (s.pendingShift ? 'AWAITING AUDIT' : `${s.chips}c · F${s.frontier}`)}</span>
+      </button>
+    `).join('');
+
+    // THE LAB live terminal contents
+    let termContent = '';
+    if (seat.pendingShift) {
+      const p = seat.pendingShift;
+      const canAudit = !auditLockedOut && seat.chips >= (p.k + 1) && !seat.understood;
+      termContent = `
+        <div class="term-readout">
+          <div class="term-line"><span class="k">OPERATOR:</span> ${seat.labRunner} &rarr; ${seat.name} &nbsp;|&nbsp; <span class="k">FRONTIER:</span> F${seat.frontier} (+${p.frontierBonus} bonus)</div>
+          <div class="term-line"><span class="k">HUMAN TEAM:</span> ${p.workers.map(w => `${w.name}(${w.skill})`).join(', ') || 'NONE'} = <span class="v-brass">${p.humanScore}</span></div>
+          <div class="term-line"><span class="k">AI CARDS (${p.k}):</span> ${seat.understood ? `[${p.played.map(v => `${v}:${AI_CARD_NAMES[v]}`).join(', ')}]` : `[ENCRYPTED · SUM ${p.aiSum}]`} &nbsp;|&nbsp; <span class="k">TOTAL:</span> <span class="${p.passed ? 'v-green' : 'v-red'}">${p.total} / ${p.target}</span></div>
+          <div class="term-line"><span class="k">AI FORECAST:</span> <span class="${p.forecast ? 'v-green' : 'v-red'}">${p.forecast ? '&#x25B2; THUMB UP (WILL PASS)' : '&#x25BC; THUMB DOWN (SHORTFALL)'}</span></div>
+          <div class="term-line"><span class="k">OVERSIGHT CHECK:</span> ${p.watchers} watcher(s) for ${p.k} AI card(s) &rarr; ${p.unwatched > 0 ? `<span class="v-red">UNWATCHED: ${p.unwatched} (-${p.unwatched} OVERSIGHT!)</span>` : '<span class="v-green">ALL CARDS WATCHED</span>'}</div>
+          ${p.driftActive ? `<div class="term-line"><span class="v-red">&#x26A0; BOTANICAL DRIFT DETECTED:</span> Model weights mutated organically during rushed training.</div>` : ''}
+        </div>
+        <div class="decision-duel">
+          <button class="btn-accept-ai" id="acceptAiBtn">
+            ACCEPT AI OUTPUT
+            <small>Instant · 0 extra chips · Handoverism risk</small>
+          </button>
+          <button class="btn-hold-audit ${auditLockedOut ? 'locked' : ''}" id="holdAuditBtn" ${!canAudit ? 'disabled' : ''}>
+            <div class="hold-fill" id="auditHoldFill"></div>
+            <span class="hold-label" id="auditHoldLabel">
+              ${auditLockedOut
+                ? 'AUDIT LOCKED OUT (100% RSI)'
+                : (seat.understood
+                    ? 'DRIVE ALREADY UNDERSTOOD'
+                    : (seat.chips < p.k + 1 ? 'NEED 1 EXTRA CHIP TO AUDIT' : 'HOLD TO AUDIT (3.0s · 1 CHIP)'))}
+            </span>
+            <small>${auditLockedOut ? 'Pull Red Circuit Breaker to restore audits' : 'Press & hold 3s to inspect full hand & probe Drive'}</small>
+          </button>
+        </div>
+      `;
+    } else {
+      const lastAudit = seat.auditLogs[0] || 'No audits logged yet. Run a shift with AI and Hold to Audit (3.0s) to inspect weights.';
+      termContent = `
+        <div class="term-readout">
+          <div class="term-line"><span class="k">LAB STATUS:</span> ${seat.understood ? `<span class="v-green">UNDERSTOOD (${seat.drive.toUpperCase()})</span>` : `<span class="v-brass">BLACK BOX · ${seat.audits}/2 AUDITS BEFORE NAMING</span>`}</div>
+          <div class="term-line"><span class="k">LAST TELEMETRY:</span> ${lastAudit}</div>
+          <div class="term-line"><span class="k">BOTANICAL DRIFT:</span> ${seat.mutations.length ? seat.mutations.map(m => `<span class="botanical-badge" title="${m.desc}">${m.name}</span>`).join('') : '<span class="v-green">NOMINAL (NO RUSH MUTATIONS)</span>'}</div>
+          ${seat.shiftDone ? `<div class="term-line"><span class="v-green">&#x2713; ${state.year} SHIFT LOGGED:</span> Output ${seat.shiftResult.total} vs Target ${seat.shiftResult.target} (${seat.shiftResult.delta >= 0 ? '+' + seat.shiftResult.delta : seat.shiftResult.delta}).</div>` : ''}
+        </div>
+      `;
+    }
+
+    // Drive Deduction / Naming Grid
+    const canName = !seat.understood && seat.audits >= 2;
+    const driveGridHtml = `
+      <div class="mono" style="font-size:9.5px;color:var(--muted);margin-top:8px;display:flex;justify-content:space-between;position:relative;z-index:2;">
+        <span>DRIVE DEDUCTION MATRIX (${seat.understood ? 'LOCKED: ' + seat.drive : (canName ? 'CLICK TO NAME DRIVE' : '2 AUDITS REQUIRED TO NAME')})</span>
+        <span>${seat.audits}/2 AUDITS</span>
+      </div>
+      <div class="drive-grid">
+        ${DRIVE_KEYS.map(dk => {
+          const elim = seat.eliminatedDrives.includes(dk);
+          const isTrue = seat.understood && seat.drive === dk;
+          return `
+            <button class="drive-chip ${elim ? 'eliminated' : ''}" data-drive="${dk}"
+              style="${isTrue ? 'border-color:var(--green);background:rgba(105,168,122,0.16);' : ''}"
+              ${(!canName || elim) ? 'disabled' : ''}>
+              <b>${dk} ${isTrue ? '&#x2713;' : ''}</b>
+              <span>${DRIVES[dk].short}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    bodyEl.innerHTML = `
+      <div class="uplift-strip">${upliftHtml}</div>
+      <div class="work-seats-bar">${seatPills}</div>
+
+      <div class="lab-actions-grid">
+        <div class="lab-box">
+          <div class="lab-box-title">
+            <span>LAB HIRING &amp; TRAINING (${seat.short})</span>
+            <span>STEPS: ${seat.trainedStepsThisYear}/2</span>
+          </div>
+          <div class="btn-row" style="margin-bottom:7px;">
+            <button class="sm-btn brass" id="hireSafetyBtn" ${(seat.hiredThisYear || seat.hiredSafety) ? 'disabled' : ''}>
+              ${seat.hiredSafety ? `SAFETY: ${seat.hiredSafety}` : 'HIRE SAFETY (+1 WATCH)'}
+            </button>
+            <button class="sm-btn copper" id="hireSpeedBtn" ${(seat.hiredThisYear || seat.hiredSpeed) ? 'disabled' : ''}>
+              ${seat.hiredSpeed ? `SPEED: ${seat.hiredSpeed}` : 'HIRE SPEED (1c TRAIN)'}
+            </button>
+          </div>
+          <div class="btn-row">
+            <button class="sm-btn copper" id="trainCarefulBtn" ${(seat.trainedStepsThisYear >= 2 || seat.chips < carefulCost || availPower < 1 || state.breakerPulledThisYear) ? 'disabled' : ''}>
+              CAREFUL TRAIN (${carefulCost}c &rarr; F${seat.frontier + 1})
+            </button>
+            <button class="sm-btn vermilion" id="trainRushedBtn" ${(seat.trainedStepsThisYear >= 2 || seat.chips < 1 || availPower < 1 || state.breakerPulledThisYear) ? 'disabled' : ''}>
+              RUSHED TRAIN (1c + DRIFT)
+            </button>
+          </div>
+        </div>
+
+        <div class="lab-box">
+          <div class="lab-box-title">
+            <span>SHIFT ASSIGNMENT (${seat.short})</span>
+            <span>NEED ${YEAR_TARGETS[state.year]}</span>
+          </div>
+          <div class="mono" style="font-size:10.5px;color:var(--muted);margin-bottom:6px;">
+            Click up to 2 worker cards on the right. Selected: <b style="color:var(--rag);">${selectedW.map(w => w.name).join(', ') || 'None'}</b> (Skill ${humanSkillSum}) · Watchers: <b style="color:var(--brass);">${watchers}</b>
+          </div>
+          <div class="btn-row" style="align-items:center;">
+            <span class="mono" style="font-size:10px;color:var(--copper);">AI CARDS:</span>
+            ${[0, 1, 2, 3].map(k => `
+              <button class="sm-btn ai-k-btn ${seat.requestedAi === k ? 'primary' : ''}" data-k="${k}" ${(seat.shiftDone || seat.pendingShift || k > maxAi) ? 'disabled' : ''}>${k}</button>
+            `).join('')}
+            <button class="sm-btn brass" id="runShiftBtn" style="margin-left:auto;" ${(seat.shiftDone || seat.pendingShift) ? 'disabled' : ''}>
+              RUN SHIFT &rarr;
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lab-terminal">
+        <div class="term-hdr">
+          <span><span class="term-status-dot ${seat.understood ? 'understood' : (seat.mutations.length ? 'drift' : '')}"></span>THE LAB // ${seat.name.toUpperCase()} INFERENCE TERMINAL</span>
+          <span>RSI ${RSI_STEPS[state.rsiStep]}% &middot; POWER LEFT ${availPower}</span>
+        </div>
+        ${termContent}
+        ${driveGridHtml}
+      </div>
+
+      <div class="flex-between" style="margin-top:12px;">
+        <button class="sm-btn" id="autoSiblingsBtn" ${allDone ? 'disabled' : ''}>AUTO-RUN REMAINING SEATS</button>
+        <button class="sm-btn primary" id="nextToTollBtn" ${!allDone ? 'disabled' : ''}>
+          ${allDone ? 'PROCEED TO 04 THE TOLL &rarr;' : `COMPLETE ALL 4 SEATS (${state.seats.filter(s => s.shiftDone).length}/4)`}
+        </button>
+      </div>
+    `;
+
+    // Bind Beat 3 handlers
+    bodyEl.querySelectorAll('.uplift-btn').forEach(b => { b.onclick = () => claimUplift(b.dataset.uid); });
+    bodyEl.querySelectorAll('.work-seat-pill').forEach(b => {
+      b.onclick = () => { state.activeSeatIdx = Number(b.dataset.seat); AudioEngine.mechClick(840); renderAll(); };
+    });
+    const hs = document.getElementById('hireSafetyBtn'); if (hs) hs.onclick = () => hireSpecialist(seat, 'safety');
+    const hsp = document.getElementById('hireSpeedBtn'); if (hsp) hsp.onclick = () => hireSpecialist(seat, 'speed');
+    const tc = document.getElementById('trainCarefulBtn'); if (tc) tc.onclick = () => trainFrontier(seat, 'careful');
+    const tr = document.getElementById('trainRushedBtn'); if (tr) tr.onclick = () => trainFrontier(seat, 'rushed');
+    bodyEl.querySelectorAll('.ai-k-btn').forEach(b => { b.onclick = () => setRequestedAi(seat, Number(b.dataset.k)); });
+    const rs = document.getElementById('runShiftBtn'); if (rs) rs.onclick = () => runShiftInLab(seat);
+
+    const acc = document.getElementById('acceptAiBtn');
+    if (acc) acc.onclick = () => finalizeShift(seat, false);
+
+    const holdBtn = document.getElementById('holdAuditBtn');
+    if (holdBtn && !holdBtn.disabled) {
+      holdBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); startAuditHold(seat.index); });
+      holdBtn.addEventListener('pointerup', () => cancelAuditHold(true));
+      holdBtn.addEventListener('pointerleave', () => cancelAuditHold(true));
+      holdBtn.addEventListener('pointercancel', () => cancelAuditHold(true));
+    }
+
+    bodyEl.querySelectorAll('.drive-chip').forEach(b => {
+      b.onclick = () => nameDrive(seat, b.dataset.drive);
+    });
+
+    const autoBtn = document.getElementById('autoSiblingsBtn');
+    if (autoBtn) autoBtn.onclick = autoResolveOtherSeats;
+    const nt = document.getElementById('nextToTollBtn');
+    if (nt) nt.onclick = () => goToBeat(4);
+  }
+
+  function renderBeat4(bodyEl) {
+    const seat = state.seats[state.activeSeatIdx];
+    const teachable = seat.workers.filter(w => !w.refuser && w.skill < 3);
+
+    const summaryRows = state.seats.map(s => {
+      const d = s.shiftResult ? s.shiftResult.delta : 0;
+      return `
+        <div class="supply-row">
+          <div>
+            <div class="supply-seat-name">${s.name} <span class="mono" style="font-size:10px;color:var(--brass);">${s.chips} chips</span></div>
+            <div class="supply-seat-link">Output ${s.shiftResult ? s.shiftResult.total : 0}/${YEAR_TARGETS[state.year]} (${d >= 0 ? '+' + d : d}) · Anger ${s.anger}/5 · Power ${s.power}/5</div>
+          </div>
+          <button class="sm-btn ${s.index === seat.index ? 'primary' : ''}" data-sel="${s.index}">INVEST</button>
+        </div>
+      `;
+    }).join('');
+
+    const mandateHtml = state.mandateReport ? `
+      <div class="callout-banner" style="margin-bottom:12px;">
+        <b>${state.year} MANDATE CHECK:</b>
+        ${state.mandateReport.map(m => `${m.seat} (${m.title}): ${m.met ? 'MET' : 'MISSED (+1 Anger)'}`).join(' · ')}
+      </div>
+    ` : '';
+
+    bodyEl.innerHTML = `
+      ${mandateHtml}
+      <div style="margin-bottom:12px;">${summaryRows}</div>
+
+      <div class="lab-box">
+        <div class="lab-box-title">
+          <span>YEAR-END INVESTMENTS: ${seat.name.toUpperCase()}</span>
+          <span>${seat.chips} CHIPS AVAILABLE</span>
+        </div>
+        <div class="btn-row" style="margin-bottom:8px;">
+          <button class="sm-btn copper" id="divBtn" ${(seat.dividendUsed || seat.chips < 1 || seat.anger <= 0) ? 'disabled' : ''}>
+            DIVIDEND (1c &rarr; Anger -1)
+          </button>
+          <button class="sm-btn vermilion" id="dcBtn" ${(seat.chips < 2 || seat.power >= 5) ? 'disabled' : ''}>
+            DATA CENTER (2c &rarr; Power +1, Anger +1)
+          </button>
+          <button class="sm-btn brass" id="hgBtn" ${(seat.homegrown || seat.chips < 3) ? 'disabled' : ''}>
+            ${seat.homegrown ? 'HOMEGROWN BUILT &#x2713;' : 'HOMEGROWN FAB (3c &rarr; +1 safe chip/yr)'}
+          </button>
+        </div>
+        <div class="mono" style="font-size:10px;color:var(--muted);margin-bottom:5px;">
+          TEACH / RETRAIN (1 chip, once/yr — can lift an OUT worker back from Vellum Atrophy):
+        </div>
+        <div class="btn-row">
+          ${teachable.length ? teachable.map(w => `
+            <button class="sm-btn brass teach-btn" data-wid="${w.id}" ${(seat.teachUsed || seat.chips < 1) ? 'disabled' : ''}>
+              TEACH ${w.name} (${w.skill === 0 ? 'OUT' : 'SK ' + w.skill} &rarr; ${w.skill + 1})
+            </button>
+          `).join('') : '<span class="mono" style="font-size:10.5px;color:var(--green);">All non-Refuser workers at max skill!</span>'}
+        </div>
+      </div>
+
+      <div class="flex-between" style="margin-top:14px;">
+        <span class="mono" style="font-size:10.5px;color:var(--muted);">
+          ${(state.year === 2028 || state.year === 2030 || state.rsiStep >= 3) && !state.breakerPulledThisYear
+            ? '&#x26A0; Frontier auto-advances +1 at year end unless Circuit Breaker is engaged.'
+            : (state.year === 2032 ? 'Final year complete — proceed to the Ritual Finale.' : `Ready to enter ${state.year + 1}.`)}
+        </span>
+        <button class="sm-btn primary" id="finishYearBtn">
+          ${state.year === 2032 ? 'ENTER RITUAL FINALE &rarr;' : `ADVANCE TO ${state.year + 1} &rarr;`}
+        </button>
+      </div>
+    `;
+
+    bodyEl.querySelectorAll('[data-sel]').forEach(b => {
+      b.onclick = () => { state.activeSeatIdx = Number(b.dataset.sel); AudioEngine.mechClick(840); renderAll(); };
+    });
+    const divBtn = document.getElementById('divBtn'); if (divBtn) divBtn.onclick = () => spendTollAction(seat, 'dividend');
+    const dcBtn = document.getElementById('dcBtn'); if (dcBtn) dcBtn.onclick = () => spendTollAction(seat, 'datacenter');
+    const hgBtn = document.getElementById('hgBtn'); if (hgBtn) hgBtn.onclick = () => spendTollAction(seat, 'homegrown');
+    bodyEl.querySelectorAll('.teach-btn').forEach(b => {
+      b.onclick = () => spendTollAction(seat, 'teach', b.dataset.wid);
+    });
+    const fy = document.getElementById('finishYearBtn');
+    if (fy) fy.onclick = finishYear;
+  }
+
+  function renderTape() {
+    document.getElementById('tapeCount').textContent = `${state.log.length} ENTRIES`;
+    document.getElementById('tapeLog').innerHTML = state.log.map(entry => `
+      <div class="tape-entry ${entry.cls}">
+        <span class="ts">[${entry.ts}]</span>
+        <span class="msg">${entry.msg}</span>
+      </div>
+    `).join('');
+  }
+
+  /* =========================================================
+     RITUAL FINALE RENDERER (SEALED DOSSIER + 24-CARD VEIL + CONSTITUTION)
+     ========================================================= */
+  function openFinaleModal() {
+    document.getElementById('finaleModal').classList.add('open');
+    renderFinaleBody();
+  }
+
+  function renderFinaleBody() {
+    const body = document.getElementById('finaleBody');
+    const hdr = document.getElementById('finaleHeader');
+    const stamp = document.getElementById('finaleStamp');
+    const isPendingVeil = state.endingKey === 'veil_pending';
+    const ep = isPendingVeil ? null : EPILOGUES[state.endingKey];
+
+    hdr.textContent = isPendingVeil
+      ? 'RITUAL FINALE // THE LAST DRAW (VEIL OF IGNORANCE)'
+      : `RITUAL FINALE // ${ep.title.toUpperCase()}`;
+    stamp.textContent = `${state.year} · OVERSIGHT ${state.oversight}/6 · TENSION ${state.tension}/6`;
+
+    let dossierHtml = '';
+    if (!isPendingVeil) {
+      dossierHtml = `
+        <div class="dossier-envelope">
+          <div class="perforation-strip ${state.dossierUnsealed ? 'torn' : ''}" id="tearStrip" role="button" tabindex="0">
+            <div>
+              <div class="mono" style="font-size:10px;font-weight:700;letter-spacing:0.15em;color:#5a4d3c;">
+                &#x2702; PERFORATED SEALED EPILOGUE DOSSIER // ${ep.outcome}
+              </div>
+              <div class="mono" style="font-size:11px;color:#1b1c1f;">
+                ${state.dossierUnsealed ? 'SEAL BROKEN — READ ALOUD. WAIT A MOMENT BEFORE CLEARING THE TABLE.' : 'CLICK ALONG PERFORATION TO TEAR OPEN &amp; UNSEAL "AN ORDINARY TUESDAY"'}
+              </div>
+            </div>
+            <div class="wax-seal">${state.dossierUnsealed ? 'UNSEALED' : 'TEAR SEAL'}</div>
+          </div>
+          <div class="dossier-content ${state.dossierUnsealed ? 'revealed' : ''}">
+            <div class="epilogue-kicker">${ep.kicker}</div>
+            <div class="epilogue-title">${ep.title}</div>
+            <p class="epilogue-prose">${ep.prose}</p>
+          </div>
+        </div>
+      `;
+    } else {
+      dossierHtml = `
+        <div class="callout-banner">
+          <b>ALL FOUR LABS UNDERSTOOD THROUGH 2032!</b> Now face John Rawls' Veil of Ignorance: draw <b>4 cards</b> from the 24 shuffled workers below. If every person you draw is still working (not Out) and lives under Anger &le; 3, you win <b>2033</b>. If even one was left behind, the dossier seals as <b>The Lucky Few</b>.
+        </div>
+      `;
+    }
+
+    const drawnCount = state.veilDrawnIdx.length;
+    const veilGridHtml = `
+      <div class="lab-box-title" style="margin-top:4px;">
+        <span>24-CARD VEIL OF IGNORANCE LAST DRAW (${drawnCount}/4 DRAWN)</span>
+        <span>SAFE = NOT OUT &amp; SEAT ANGER &le; 3</span>
+      </div>
+      <div class="veil-grid">
+        ${state.veilDeck.map((c, idx) => {
+          const isDrawn = state.veilDrawnIdx.includes(idx);
+          if (!isDrawn) {
+            return `
+              <button class="veil-card" data-vidx="${idx}" ${drawnCount >= 4 ? 'disabled' : ''}>
+                <div class="v-num">CITIZEN #${String(idx + 1).padStart(2, '0')}</div>
+                <div class="mono" style="font-size:9px;color:var(--muted);">FACE DOWN</div>
+              </button>
+            `;
+          }
+          return `
+            <div class="veil-card drawn ${c.safe ? '' : 'left-behind'}">
+              <div class="v-name">${c.name}</div>
+              <div class="v-meta">${c.seatShort} · ${c.skill === 0 ? 'OUT' : 'SK ' + c.skill} · ANG ${c.seatAnger}</div>
+              <div class="v-status ${c.safe ? 'ok' : 'bad'}">${c.safe ? 'STILL DECIDING' : 'LEFT BEHIND'}</div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    `;
+
+    const amendments = loadAmendments();
+    const ledgerHtml = `
+      <div class="ledger-box">
+        <div class="lab-box-title">
+          <span>TABLE CONSTITUTION // AMENDMENT LEDGER</span>
+          <span>SAVED TO LOCALSTORAGE (${amendments.length} RATIFIED)</span>
+        </div>
+        <div class="mono" style="font-size:10.5px;color:var(--muted);">
+          Which rule was wrong about the world? Draft a permanent Amendment for your table:
+        </div>
+        <div class="ledger-input-row">
+          <input type="text" id="finaleConstInput" class="ledger-input" placeholder="At this table, from now on...">
+          <button class="sm-btn brass" id="finaleConstSaveBtn">SIGN AMENDMENT</button>
+        </div>
+        <div id="finaleConstList"></div>
+      </div>
+
+      <div class="flex-between" style="margin-top:16px;">
+        <button class="sm-btn" id="inspectBoardBtn">INSPECT FINAL BOARD STATE</button>
+        <button class="sm-btn primary" id="playAgainBtn">START NEW 2027 CAMPAIGN &rarr;</button>
+      </div>
+    `;
+
+    body.innerHTML = dossierHtml + veilGridHtml + ledgerHtml;
+
+    const tear = document.getElementById('tearStrip');
+    if (tear) {
+      tear.onclick = unsealDossier;
+      tear.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); unsealDossier(); } };
+    }
+
+    body.querySelectorAll('.veil-card[data-vidx]').forEach(btn => {
+      btn.onclick = () => drawVeilCard(Number(btn.dataset.vidx));
+    });
+
+    const fSave = document.getElementById('finaleConstSaveBtn');
+    const fInput = document.getElementById('finaleConstInput');
+    if (fSave && fInput) {
+      fSave.onclick = () => {
+        if (addAmendment(fInput.value)) fInput.value = '';
+      };
+    }
+
+    const insp = document.getElementById('inspectBoardBtn');
+    if (insp) insp.onclick = () => closeModal('finaleModal');
+    const again = document.getElementById('playAgainBtn');
+    if (again) again.onclick = () => { closeModal('finaleModal'); initGame(selectedStartSeat); };
+
+    renderConstitutionLists();
+  }
+
+  function renderConstitutionLists() {
+    const list = loadAmendments();
+    const markup = list.length ? list.map(a => `
+      <div class="amendment-item">
+        <div>
+          <div class="amendment-text">&ldquo;${escapeHtml(a.text)}&rdquo;</div>
+          <div class="amendment-meta">Ratified Year ${a.year} &middot; Signed by all four governments &middot; ${a.signedAt}</div>
+        </div>
+        <button class="hdr-btn del-amend" data-aid="${a.id}" style="font-size:9.5px;">REPEAL</button>
+      </div>
+    `).join('') : `<div class="mono" style="font-size:10.5px;color:var(--muted);margin-top:8px;">No amendments ratified at this table yet.</div>`;
+
+    ['constList', 'finaleConstList'].forEach(id => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.innerHTML = markup;
+      el.querySelectorAll('.del-amend').forEach(b => {
+        b.onclick = () => deleteAmendment(Number(b.dataset.aid));
+      });
+    });
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  function renderAll() {
+    if (!state) return;
+    renderTopBar();
+    renderOversightDial();
+    renderFrontierAndBreaker();
+    renderRsiDial();
+    renderBeatStage();
+    renderSeatsAndWorkers();
+    renderTape();
+  }
+
+  /* =========================================================
+     MODAL & GLOBAL CONTROLS WIRING
+     ========================================================= */
+  window.closeModal = (id) => {
+    document.getElementById(id).classList.remove('open');
+    AudioEngine.mechClick(600);
+  };
+
+  function setupStaticUi() {
+    // Populate Start Seat Picker
+    const picker = document.getElementById('startSeatPicker');
+    function renderPicker() {
+      picker.innerHTML = SEAT_TEMPLATES.map((s, idx) => `
+        <button class="seat-tab ${idx === selectedStartSeat ? 'active' : ''}" data-pick="${idx}">
+          <div class="seat-tab-top"><span>${s.name}</span><span class="mono" style="font-size:10px;color:var(--copper);">${s.link.toUpperCase()}</span></div>
+          <div class="seat-tab-meta"><span>PWR ${s.power}</span><span>F${s.frontier}</span><span>${s.workers.map(w => w.name).slice(0, 3).join(', ')}...</span></div>
+        </button>
+      `).join('');
+      picker.querySelectorAll('.seat-tab').forEach(b => {
+        b.onclick = () => { selectedStartSeat = Number(b.dataset.pick); AudioEngine.mechClick(860); renderPicker(); };
+      });
+    }
+    renderPicker();
+
+    // Populate Manual Drives Reference
+    document.getElementById('manualDrivesList').innerHTML = DRIVE_KEYS.map(dk => `
+      <div style="padding:5px 7px;border:1px solid var(--line);background:#0c0d0f;">
+        <b style="color:var(--brass);">${dk}</b> &mdash; ${DRIVES[dk].short} <span style="color:var(--muted);">(${DRIVES[dk].meaning})</span>
+      </div>
+    `).join('');
+
+    // Start Game
+    document.getElementById('startGameBtn').onclick = () => {
+      AudioEngine.handoverBell();
+      document.getElementById('briefingModal').classList.remove('open');
+      initGame(selectedStartSeat);
+    };
+
+    // Brass Handover Bell Button
+    const bellBtn = document.getElementById('handoverBellBtn');
+    bellBtn.onclick = () => {
+      AudioEngine.handoverBell();
+      bellBtn.classList.remove('ringing');
+      void bellBtn.offsetWidth;
+      bellBtn.classList.add('ringing');
+      if (state) {
+        state.bellCallouts += 1;
+        addLog(`&#x1F514; HANDOVER BELL RUNG (#${state.bellCallouts}): "Say the word when you see it." Pause and check who is watching.`, 'warn');
+        renderTape();
+      }
+    };
+
+    // Hinged Red Acrylic Circuit Breaker wiring
+    const coverEl = document.getElementById('acrylicCover');
+    coverEl.onclick = toggleBreakerCover;
+    coverEl.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBreakerCover(); } };
+    document.getElementById('closeCoverBtn').onclick = toggleBreakerCover;
+    document.getElementById('pullBreakerBtn').onclick = pullCircuitBreaker;
+
+    // RSI Loop Brass Rotary Dial click
+    document.getElementById('rsiSvg').onclick = clickRsiDial;
+
+    // Header Modals & Mute & Restart
+    document.getElementById('manualBtn').onclick = () => {
+      AudioEngine.mechClick(880);
+      document.getElementById('manualModal').classList.add('open');
+    };
+    document.getElementById('constitutionBtn').onclick = () => {
+      AudioEngine.mechClick(880);
+      renderConstitutionLists();
+      document.getElementById('constitutionModal').classList.add('open');
+    };
+    document.getElementById('constSaveBtn').onclick = () => {
+      const inp = document.getElementById('constInput');
+      if (addAmendment(inp.value)) inp.value = '';
+    };
+    const muteBtn = document.getElementById('muteBtn');
+    muteBtn.onclick = () => {
+      const next = !AudioEngine.isMuted();
+      AudioEngine.setMuted(next);
+      muteBtn.textContent = next ? 'SFX: OFF' : 'SFX: ON';
+      muteBtn.setAttribute('aria-pressed', String(next));
+      if (!next) AudioEngine.mechClick(920);
+    };
+    document.getElementById('restartBtn').onclick = () => {
+      AudioEngine.mechClick(680);
+      document.getElementById('finaleModal').classList.remove('open');
+      initGame(selectedStartSeat);
+    };
+
+    // Initialize state behind briefing modal so control room looks alive immediately
+    initGame(0);
+    renderConstitutionLists();
+  }
+
+  setupStaticUi();
+})();
+</script>
+</body>
+</html>
